@@ -1257,6 +1257,40 @@ export interface OptionalMemberExpressionBuilder {
   ): namedTypes.OptionalMemberExpression;
 }
 
+export interface PrivateIdentifierBuilder {
+  (name: string): namedTypes.PrivateIdentifier;
+  from(
+    params: {
+      comments?: K.CommentKind[] | null;
+      loc?: K.SourceLocationKind | null;
+      name: string;
+    }
+  ): namedTypes.PrivateIdentifier;
+}
+
+export interface PropertyDefinitionBuilder {
+  (
+    key: K.LiteralKind | K.IdentifierKind | K.ExpressionKind,
+    value?: K.ExpressionKind | null,
+    computed?: boolean,
+    staticParam?: boolean
+  ): namedTypes.PropertyDefinition;
+  from(
+    params: {
+      access?: "public" | "private" | "protected" | undefined;
+      comments?: K.CommentKind[] | null;
+      computed?: boolean;
+      decorators?: K.DecoratorKind[] | null | undefined;
+      key: K.LiteralKind | K.IdentifierKind | K.ExpressionKind;
+      loc?: K.SourceLocationKind | null;
+      static?: boolean;
+      typeAnnotation?: K.TypeAnnotationKind | K.TSTypeAnnotationKind | null;
+      value?: K.ExpressionKind | null;
+      variance?: K.VarianceKind | "plus" | "minus" | null;
+    }
+  ): namedTypes.PropertyDefinition;
+}
+
 export interface DecoratorBuilder {
   (expression: K.ExpressionKind): namedTypes.Decorator;
   from(
@@ -2153,24 +2187,6 @@ export interface TypeParameterBuilder {
       variance?: K.VarianceKind | "plus" | "minus" | null;
     }
   ): namedTypes.TypeParameter;
-}
-
-export interface PropertyDefinitionBuilder {
-  (): namedTypes.PropertyDefinition;
-  from(
-    params: {
-      access?: "public" | "private" | "protected" | undefined;
-      comments?: K.CommentKind[] | null;
-      computed?: boolean;
-      decorators?: K.DecoratorKind[] | null | undefined;
-      key: K.LiteralKind | K.IdentifierKind | K.ExpressionKind;
-      loc?: K.SourceLocationKind | null;
-      static?: boolean;
-      typeAnnotation?: K.TypeAnnotationKind | K.TSTypeAnnotationKind | null;
-      value: K.ExpressionKind | null;
-      variance?: K.VarianceKind | "plus" | "minus" | null;
-    }
-  ): namedTypes.PropertyDefinition;
 }
 
 export interface InterfaceTypeAnnotationBuilder {
@@ -3960,6 +3976,8 @@ export interface builders {
   chainExpression: ChainExpressionBuilder;
   optionalCallExpression: OptionalCallExpressionBuilder;
   optionalMemberExpression: OptionalMemberExpressionBuilder;
+  privateIdentifier: PrivateIdentifierBuilder;
+  propertyDefinition: PropertyDefinitionBuilder;
   decorator: DecoratorBuilder;
   privateName: PrivateNameBuilder;
   classPrivateProperty: ClassPrivatePropertyBuilder;
@@ -4029,7 +4047,6 @@ export interface builders {
   intersectionTypeAnnotation: IntersectionTypeAnnotationBuilder;
   typeofTypeAnnotation: TypeofTypeAnnotationBuilder;
   typeParameter: TypeParameterBuilder;
-  propertyDefinition: PropertyDefinitionBuilder;
   interfaceTypeAnnotation: InterfaceTypeAnnotationBuilder;
   interfaceExtends: InterfaceExtendsBuilder;
   interfaceDeclaration: InterfaceDeclarationBuilder;
