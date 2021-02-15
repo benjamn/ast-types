@@ -1,38 +1,53 @@
 import path from "path";
+import { parse as rawBabelParse } from "@babel/parser";
+import { parse as acornParse } from "acorn";
 import fs from "fs";
 import { parse as esprimaParse } from "esprima";
 import { parse as reifyBabylonParse } from "reify/lib/parsers/babylon";
 import { namedTypes as n } from "../main";
 
-export function validateECMAScript(file: any) {
-  var fullPath = path.join(__dirname, "..", "..", "src", file);
+export type Parser = "esprima" | "babylon" | "babel-parser" | "acorn";
 
-  it("should validate " + file + " with Esprima", function (done) {
-    fs.readFile(fullPath, "utf8", function(err, code) {
-      if (err) {
-        throw err;
-      }
+export function validateECMAScript(
+  file: string,
+  skipList: Partial<Record<Parser, boolean>> = {}
+) {
+  const fullPath = path.join(__dirname, "..", "..", "src", file);
+  const readCode = () => fs.readFileSync(fullPath, "utf8");
 
-      n.Program.assert(esprimaParse(code), true);
-      n.Program.assert(esprimaParse(code, {
-        loc: true
-      }), true);
+  function validate(parser: Parser, name: string, check: (code: string) => void) {
+    if (!skipList[parser]) {
+      it(`should validate ${file} with ${name}`, () => check(readCode()));
+    }
+  }
 
-      done();
-    });
+  validate("esprima", "Esprima", code => {
+    n.Program.assert(esprimaParse(code), true);
+    n.Program.assert(esprimaParse(code, { loc: true }), true);
   });
 
-  it("should validate " + file + " with Babylon", function (done) {
-    fs.readFile(fullPath, "utf8", function (err, code) {
-      if (err) {
-        throw err;
-      }
-      var ast = babylonParse(code);
-      n.Program.assert(ast, true);
-      done();
-    });
+  validate("babylon", "Babylon", code => {
+    n.Program.assert(babylonParse(code), true);
   });
-};
+
+  validate("babel-parser", "@babel/parser", code => {
+    n.Program.assert(babelParse(code), true);
+  });
+
+  validate("acorn", "acorn", code => {
+    n.Program.assert(acornParse(code, {
+      sourceType: "module",
+      ecmaVersion: "latest",
+    }), true);
+  });
+}
+
+function babelParse(source: string) {
+  return rawBabelParse(source, {
+    sourceType: "module",
+    plugins: ["typescript"],
+  }).program;
+}
 
 export function babylonParse(source: any, options?: any) {
   var ast = reifyBabylonParse(source, options);
