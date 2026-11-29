@@ -30,3 +30,43 @@ visit(id, {
 });
 
 export { path, type, bs };
+
+// New Babel 8 shapes must be available from the published declarations too.
+const template: n.TSTemplateLiteralType = b.tsTemplateLiteralType(
+  [b.templateElement({ raw: "", cooked: "" }, true)],
+  [],
+);
+const enumBody: n.TSEnumBody = b.tsEnumBody([
+  b.tsEnumMember(b.identifier("A")),
+]);
+const babel8Enum: n.TSEnumDeclaration = b.tsEnumDeclaration.from({
+  id: b.identifier("E"), body: enumBody,
+});
+const babel8Function: n.TSFunctionType = b.tsFunctionType.from({
+  params: [b.identifier("x")], returnType: b.tsTypeAnnotation(b.tsStringKeyword()),
+});
+const babel8Import: n.TSImportType = b.tsImportType.from({
+  source: b.stringLiteral("module"),
+});
+visit(template, {
+  visitTSTemplateLiteralType(p) {
+    void p.node.types;
+    this.traverse(p);
+  },
+});
+
+export { template, babel8Enum, babel8Function, babel8Import };
+
+// Conditional .from defaults must not make positional arguments optional.
+// @ts-expect-error Positional function types still require parameters.
+b.tsFunctionType();
+// @ts-expect-error Positional enums still require their members array.
+b.tsEnumDeclaration(b.identifier("E"));
+// @ts-expect-error Positional imports still require their source argument.
+b.tsImportType();
+// @ts-expect-error An explicit undefined cannot supply positional parameters.
+b.tsFunctionType(undefined);
+// @ts-expect-error An explicit undefined cannot supply positional enum members.
+b.tsEnumDeclaration(b.identifier("E"), undefined);
+// @ts-expect-error An explicit undefined cannot supply the positional source.
+b.tsImportType(undefined);

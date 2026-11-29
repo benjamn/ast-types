@@ -13,6 +13,7 @@ export default function (fork: Fork) {
   const or = types.Type.or;
   const {
     undefined: isUndefined,
+    BigInt: isBigInt,
   } = types.builtInTypes;
 
   def("Noop")
@@ -137,10 +138,9 @@ export default function (fork: Fork) {
   def("BigIntLiteral")
     .bases("Literal")
     .build("value")
-    // Only String really seems appropriate here, since BigInt values
-    // often exceed the limits of JS numbers.
-    .field("value", or(String, Number))
-    .field(...makeLiteralExtra<N.BigIntLiteral>(String, val => val + "n"));
+    // Babel 8 stores the native BigInt instead of its string representation.
+    .field("value", or(String, Number, isBigInt))
+    .field(...makeLiteralExtra<N.BigIntLiteral>(or(String, isBigInt), val => val + "n"));
 
   // https://github.com/tc39/proposal-decimal
   // https://github.com/babel/babel/pull/11640
