@@ -3,6 +3,24 @@
 Notable changes to `ast-types`, newest first. Entries under **Unreleased**
 describe what is on `master` but not yet published to npm.
 
+## Unreleased
+
+### Syntax support
+
+- Accept Babel 8's native `BigIntLiteral.value` and `extra.rawValue`,
+  `TSTemplateLiteralType`, `TSEnumBody`, and renamed TypeScript signature
+  and import fields, including `typeArguments`. Visitors traverse and
+  replace the actual fields;
+  the corresponding Babel 7 shapes remain supported.
+
+### Type changes to be aware of
+
+The generated `parameters`, `members`, and `argument` properties are now
+optional where Babel 8 uses `params`, `body`, or `source` instead. Code
+reading those properties must handle the parser's spelling. Existing
+valid positional builder calls retain their argument order and behavior;
+use `.from` to build the Babel 8 shapes.
+
 ## v0.16.3 (2026-08-30)
 
 ### Syntax support
