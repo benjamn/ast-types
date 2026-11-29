@@ -26,6 +26,21 @@ export default function (fork: Fork) {
     null
   );
 
+  // Babel 8 uses typeArguments for TypeScript as well as Flow.
+  ["CallExpression",
+   "NewExpression",
+   "OptionalCallExpression",
+   "TaggedTemplateExpression",
+   "JSXOpeningElement",
+  ].forEach(typeName => {
+    def(typeName)
+      .field("typeArguments", or(
+        def("TypeParameterInstantiation"),
+        def("TSTypeParameterInstantiation"),
+        null
+      ), defaults["null"]);
+  });
+
   def("Identifier")
     .field("typeAnnotation", TypeAnnotation, defaults["null"]);
 

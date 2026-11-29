@@ -18,6 +18,19 @@ const RESERVED_WORDS: { [reservedWord: string]: boolean | undefined } = {
   static: true,
 };
 
+// Babel 8 gives these legacy fields conditional defaults for .from({ ... }).
+// Positional builders still need the original argument: there is no modern
+// field in their positional input for the conditional default to use.
+const REQUIRED_BUILD_PARAMS: { [typeName: string]: string | undefined } = {
+  TSFunctionType: "parameters",
+  TSConstructorType: "parameters",
+  TSMethodSignature: "parameters",
+  TSCallSignatureDeclaration: "parameters",
+  TSConstructSignatureDeclaration: "parameters",
+  TSEnumDeclaration: "members",
+  TSImportType: "argument",
+};
+
 const NAMED_TYPES_ID = b.identifier("namedTypes");
 const NAMED_TYPES_IMPORT = b.importDeclaration(
   [b.importSpecifier(NAMED_TYPES_ID)],
@@ -205,7 +218,7 @@ const out = [
         const buildParamIsOptional: { [buildParam: string]: boolean } = {};
         [...typeDef.buildParams].reverse().forEach((cur, i, arr) => {
           const field = typeDef.allFields[cur];
-          if (field && field.defaultFn) {
+          if (field && field.defaultFn && REQUIRED_BUILD_PARAMS[typeName] !== cur) {
             if (i === 0) {
               buildParamIsOptional[cur] = true;
             } else {
@@ -228,13 +241,19 @@ const out = [
                   .map(buildParam => {
                     const field = typeDef.allFields[buildParam];
                     const name = RESERVED_WORDS[buildParam] ? `${buildParam}Param` : buildParam;
+                    const paramType = REQUIRED_BUILD_PARAMS[typeName] === buildParam &&
+                      field.type.kind === "OrType"
+                      ? Type.or(...field.type.types.filter(type =>
+                          type.kind !== "IdentityType" || type.value !== void 0
+                        ))
+                      : field.type;
 
                     return b.identifier.from({
                       name,
                       typeAnnotation: b.tsTypeAnnotation(
                         !!buildParamAllowsUndefined[buildParam]
-                          ? b.tsUnionType([getTSTypeAnnotation(field.type), b.tsUndefinedKeyword()])
-                          : getTSTypeAnnotation(field.type)
+                          ? b.tsUnionType([getTSTypeAnnotation(paramType), b.tsUndefinedKeyword()])
+                          : getTSTypeAnnotation(paramType)
                       ),
                       optional: !!buildParamIsOptional[buildParam],
                     });

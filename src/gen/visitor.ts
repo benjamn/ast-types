@@ -262,6 +262,7 @@ export interface Visitor<M = {}> {
   visitTSThisType?(this: Context & M, path: NodePath<namedTypes.TSThisType>): any;
   visitTSArrayType?(this: Context & M, path: NodePath<namedTypes.TSArrayType>): any;
   visitTSLiteralType?(this: Context & M, path: NodePath<namedTypes.TSLiteralType>): any;
+  visitTSTemplateLiteralType?(this: Context & M, path: NodePath<namedTypes.TSTemplateLiteralType>): any;
   visitTSUnionType?(this: Context & M, path: NodePath<namedTypes.TSUnionType>): any;
   visitTSIntersectionType?(this: Context & M, path: NodePath<namedTypes.TSIntersectionType>): any;
   visitTSConditionalType?(this: Context & M, path: NodePath<namedTypes.TSConditionalType>): any;
@@ -295,6 +296,7 @@ export interface Visitor<M = {}> {
   visitTSTypeAssertion?(this: Context & M, path: NodePath<namedTypes.TSTypeAssertion>): any;
   visitTSInstantiationExpression?(this: Context & M, path: NodePath<namedTypes.TSInstantiationExpression>): any;
   visitTSEnumDeclaration?(this: Context & M, path: NodePath<namedTypes.TSEnumDeclaration>): any;
+  visitTSEnumBody?(this: Context & M, path: NodePath<namedTypes.TSEnumBody>): any;
   visitTSTypeAliasDeclaration?(this: Context & M, path: NodePath<namedTypes.TSTypeAliasDeclaration>): any;
   visitTSModuleBlock?(this: Context & M, path: NodePath<namedTypes.TSModuleBlock>): any;
   visitTSModuleDeclaration?(this: Context & M, path: NodePath<namedTypes.TSModuleDeclaration>): any;
