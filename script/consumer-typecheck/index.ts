@@ -17,6 +17,11 @@ import {
 const id = b.identifier("x");
 n.Identifier.assert(id);
 
+const typeOperator = b.tsTypeOperator("keyof", b.tsTypeReference(id));
+n.TSTypeOperator.assert(typeOperator);
+// @ts-expect-error The type annotation is required.
+b.tsTypeOperator("keyof");
+
 // These names must work both as values and as (generic) types.
 const path: NodePath<n.Identifier> = new NodePath(id);
 const type: Type<n.Identifier> = n.Identifier;
