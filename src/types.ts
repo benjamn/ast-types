@@ -166,6 +166,9 @@ export abstract class Def<T = any> {
   // Includes own typeName. Populated during finalization.
   public allSupertypes: { [name: string]: Def<any> } = Object.create(null);
 
+  /** @internal The keys of allSupertypes. Populated during finalization. */
+  public supertypeNames: Set<string> = new Set();
+
   // Linear inheritance hierarchy. Populated during finalization.
   public supertypeList: string[] = [];
 
@@ -194,7 +197,7 @@ export abstract class Def<T = any> {
         that.finalized !== true) {
         throw new Error("");
       }
-      return hasOwn.call(that.allSupertypes, this.typeName);
+      return that.supertypeNames.has(this.typeName);
     } else {
       throw new Error(that + " is not a Def");
     }
@@ -469,15 +472,15 @@ export default function typesPlugin(_fork: Fork) {
   // with a particular name, those instances need to be stored in a cache.
   var defCache: { [typeName: string]: Def<any> } = Object.create(null);
 
+  // Looking up a string in a Map is faster than in an object.
+  var finalizedDefs = new Map<string, Def<any>>();
+
   function defFromValue(value: any): Def<any> | null {
     if (value && typeof value === "object") {
       var type = value.type;
-      if (typeof type === "string" &&
-          hasOwn.call(defCache, type)) {
-        var d = defCache[type];
-        if (d.finalized) {
-          return d;
-        }
+      var d = typeof type === "string" && finalizedDefs.get(type);
+      if (d) {
+        return d;
       }
     }
 
@@ -741,6 +744,8 @@ export default function typesPlugin(_fork: Fork) {
         });
 
         this.finalized = true;
+        this.supertypeNames = new Set(Object.keys(allSupertypes));
+        finalizedDefs.set(this.typeName, this);
 
         // A linearization of the inheritance hierarchy.
         populateSupertypeList(this.typeName, this.supertypeList);
