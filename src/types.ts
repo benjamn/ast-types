@@ -167,7 +167,7 @@ export abstract class Def<T = any> {
   public allSupertypes: { [name: string]: Def<any> } = Object.create(null);
 
   /** @internal The keys of allSupertypes. Populated during finalization. */
-  public supertypeNames: Set<string> = new Set();
+  public readonly supertypeNames = new Set<string>();
 
   // Linear inheritance hierarchy. Populated during finalization.
   public supertypeList: string[] = [];
@@ -743,9 +743,9 @@ export default function typesPlugin(_fork: Fork) {
           value: this.type
         });
 
-        this.finalized = true;
-        this.supertypeNames = new Set(Object.keys(allSupertypes));
+        Object.keys(allSupertypes).forEach(name => this.supertypeNames.add(name));
         finalizedDefs.set(this.typeName, this);
+        this.finalized = true;
 
         // A linearization of the inheritance hierarchy.
         populateSupertypeList(this.typeName, this.supertypeList);

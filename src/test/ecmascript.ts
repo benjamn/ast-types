@@ -163,6 +163,38 @@ describe("isSupertypeOf", function() {
 
     // TODO Make this test case more exhaustive.
   });
+
+  it("should recognize a type only once it has been finalized", function() {
+    const { Type, namedTypes, finalize } = fork([coreDef]);
+    const late = Type.def("LateExpression").bases("Expression");
+    const node = { type: "LateExpression" };
+
+    assert.strictEqual(namedTypes.Expression.check(node), false);
+    finalize();
+    assert.strictEqual(namedTypes.Expression.check(node), true);
+    assert.strictEqual(namedTypes.Statement.check(node), false);
+    assert.ok(Type.def("Node").isSupertypeOf(late));
+  });
+
+  it("should finalize a type whose supertype was missing at first", function() {
+    const { Type, namedTypes, finalize } = fork([coreDef]);
+    const child = Type.def("Child").bases("Node", "Missing");
+    const node = { type: "Child" };
+
+    assert.throws(finalize, /unknown supertype name "Missing"/);
+    assert.strictEqual(namedTypes.Node.check(node), false);
+
+    const missing = Type.def("Missing").bases("Node");
+    finalize();
+    assert.strictEqual(namedTypes.Node.check(node), true);
+    assert.ok(missing.isSupertypeOf(child));
+  });
+
+  it("should not mistake Object.prototype properties for types", function() {
+    ["__proto__", "constructor", "hasOwnProperty"].forEach(function (type) {
+      assert.strictEqual(n.Node.check({ type }), false);
+    });
+  });
 });
 
 describe("supertype lookup", function() {
