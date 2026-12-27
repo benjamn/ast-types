@@ -5,21 +5,31 @@ describe what is on `master` but not yet published to npm.
 
 ## Unreleased
 
-### Syntax support
+### Babel 8 support
 
-- Accept Babel 8's native `BigIntLiteral.value` and `extra.rawValue`,
-  `TSTemplateLiteralType`, `TSEnumBody`, and renamed TypeScript signature
-  and import fields, including `typeArguments`. Visitors traverse and
-  replace the actual fields;
-  the corresponding Babel 7 shapes remain supported.
+ASTs from `@babel/parser` 8 now validate and traverse as well as those from
+Babel 7, which remain fully supported. Neither version is a dependency.
+
+- New node types: `TSTemplateLiteralType`, `TSEnumBody`,
+  `TSClassImplements` and `TSInterfaceHeritage`.
+- Renamed fields, accepted alongside the Babel 7 names: `params` and
+  `returnType` on TypeScript function and signature types, `typeArguments`,
+  `superTypeArguments` on classes, `TSImportType.source`,
+  `TSEnumDeclaration.body`, and `TSMappedType.key` and `constraint`.
+- `BigIntLiteral.value` and `extra.rawValue` may be native BigInts.
+- `typeof this` types may contain a `ThisExpression`.
+- `scope.lookupType` finds TypeScript type parameters whose `name` is an
+  `Identifier`.
+- `TSMappedType.nameType` (`as` clauses) is now visited, for both versions.
 
 ### Type changes to be aware of
 
-The generated `parameters`, `members`, and `argument` properties are now
-optional where Babel 8 uses `params`, `body`, or `source` instead. Code
-reading those properties must handle the parser's spelling. Existing
-valid positional builder calls retain their argument order and behavior;
-use `.from` to build the Babel 8 shapes.
+The generated `parameters`, `members`, `argument` and `typeParameter`
+properties are now optional on the types where Babel 8 uses `params`,
+`body`, `source`, or `key` and `constraint` instead, so TypeScript code
+reading them must handle their absence. Positional builders keep their
+arguments and still produce the Babel 7 shapes; use `.from` to build the
+Babel 8 shapes.
 
 ## v0.16.4 (2026-12-28)
 
