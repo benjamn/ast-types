@@ -1,4 +1,4 @@
-// Parsed with @babel/parser 8.1.2; only source locations were omitted.
+// Parsed with @babel/parser 8.1.2 or 8.1.9; only source locations were omitted.
 // These snapshots keep the regular suite compatible with older Node versions.
 const fixtures: { name: string; code: string; node: any }[] = [
   {
@@ -566,6 +566,222 @@ const fixtures: { name: string; code: string; node: any }[] = [
       },
       "attributes": [],
       "selfClosing": true
+    }
+  },
+  {
+    "name": "class implements",
+    "code": "class A implements B.C<D> {}",
+    "node": {
+      "type": "TSClassImplements",
+      "expression": {
+        "type": "MemberExpression",
+        "object": {
+          "type": "Identifier",
+          "name": "B"
+        },
+        "computed": false,
+        "property": {
+          "type": "Identifier",
+          "name": "C"
+        }
+      },
+      "typeArguments": {
+        "type": "TSTypeParameterInstantiation",
+        "params": [
+          {
+            "type": "TSTypeReference",
+            "typeName": {
+              "type": "Identifier",
+              "name": "D"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "class heritage",
+    "code": "class A<T> extends B<T> {}",
+    "node": {
+      "type": "ClassDeclaration",
+      "id": {
+        "type": "Identifier",
+        "name": "A"
+      },
+      "typeParameters": {
+        "type": "TSTypeParameterDeclaration",
+        "params": [
+          {
+            "type": "TSTypeParameter",
+            "name": {
+              "type": "Identifier",
+              "name": "T"
+            }
+          }
+        ]
+      },
+      "superClass": {
+        "type": "Identifier",
+        "name": "B"
+      },
+      "superTypeArguments": {
+        "type": "TSTypeParameterInstantiation",
+        "params": [
+          {
+            "type": "TSTypeReference",
+            "typeName": {
+              "type": "Identifier",
+              "name": "T"
+            }
+          }
+        ]
+      },
+      "body": {
+        "type": "ClassBody",
+        "body": []
+      }
+    }
+  },
+  {
+    "name": "interface heritage",
+    "code": "interface A extends B.C<D> {}",
+    "node": {
+      "type": "TSInterfaceDeclaration",
+      "id": {
+        "type": "Identifier",
+        "name": "A"
+      },
+      "extends": [
+        {
+          "type": "TSInterfaceHeritage",
+          "expression": {
+            "type": "MemberExpression",
+            "object": {
+              "type": "Identifier",
+              "name": "B"
+            },
+            "computed": false,
+            "property": {
+              "type": "Identifier",
+              "name": "C"
+            }
+          },
+          "typeArguments": {
+            "type": "TSTypeParameterInstantiation",
+            "params": [
+              {
+                "type": "TSTypeReference",
+                "typeName": {
+                  "type": "Identifier",
+                  "name": "D"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "body": {
+        "type": "TSInterfaceBody",
+        "body": []
+      }
+    }
+  },
+  {
+    "name": "mapped type",
+    "code": "type M = { readonly [K in keyof T as `x${K}`]?: T[K] }",
+    "node": {
+      "type": "TSMappedType",
+      "readonly": true,
+      "key": {
+        "type": "Identifier",
+        "name": "K"
+      },
+      "constraint": {
+        "type": "TSTypeOperator",
+        "operator": "keyof",
+        "typeAnnotation": {
+          "type": "TSTypeReference",
+          "typeName": {
+            "type": "Identifier",
+            "name": "T"
+          }
+        }
+      },
+      "nameType": {
+        "type": "TSTemplateLiteralType",
+        "types": [
+          {
+            "type": "TSTypeReference",
+            "typeName": {
+              "type": "Identifier",
+              "name": "K"
+            }
+          }
+        ],
+        "quasis": [
+          {
+            "type": "TemplateElement",
+            "value": {
+              "raw": "x",
+              "cooked": "x"
+            },
+            "tail": false
+          },
+          {
+            "type": "TemplateElement",
+            "value": {
+              "raw": "",
+              "cooked": ""
+            },
+            "tail": true
+          }
+        ]
+      },
+      "optional": true,
+      "typeAnnotation": {
+        "type": "TSIndexedAccessType",
+        "objectType": {
+          "type": "TSTypeReference",
+          "typeName": {
+            "type": "Identifier",
+            "name": "T"
+          }
+        },
+        "indexType": {
+          "type": "TSTypeReference",
+          "typeName": {
+            "type": "Identifier",
+            "name": "K"
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "typeof this",
+    "code": "function f(this: X) { let a: typeof this; }",
+    "node": {
+      "type": "TSTypeQuery",
+      "exprName": {
+        "type": "ThisExpression"
+      }
+    }
+  },
+  {
+    "name": "typeof this member",
+    "code": "function f(this: X) { let a: typeof this.b; }",
+    "node": {
+      "type": "TSTypeQuery",
+      "exprName": {
+        "type": "TSQualifiedName",
+        "left": {
+          "type": "ThisExpression"
+        },
+        "right": {
+          "type": "Identifier",
+          "name": "b"
+        }
+      }
     }
   }
 ];

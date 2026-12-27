@@ -75,3 +75,15 @@ b.tsFunctionType(undefined);
 b.tsEnumDeclaration(b.identifier("E"), undefined);
 // @ts-expect-error An explicit undefined cannot supply the positional source.
 b.tsImportType(undefined);
+
+const babel8Heritage: n.TSInterfaceDeclaration = b.tsInterfaceDeclaration.from({
+  id: b.identifier("A"),
+  extends: [b.tsInterfaceHeritage(b.identifier("B"))],
+  body: b.tsInterfaceBody([]),
+});
+const babel8Mapped: n.TSMappedType = b.tsMappedType.from({
+  key: b.identifier("K"), constraint: b.tsStringKeyword(),
+});
+export { babel8Heritage, babel8Mapped };
+// @ts-expect-error Positional mapped types still require their type parameter.
+b.tsMappedType();
