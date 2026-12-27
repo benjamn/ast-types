@@ -26,12 +26,12 @@ export default function (fork: Fork) {
     null
   );
 
-  // Babel 8 uses typeArguments for TypeScript as well as Flow.
+  // Babel 8 uses typeArguments for TypeScript as well as Flow. The same field
+  // of JSXOpeningElement is defined in ./jsx.ts, so that forks without JSX do
+  // not define that type, and OptionalCallExpression inherits it.
   ["CallExpression",
    "NewExpression",
-   "OptionalCallExpression",
    "TaggedTemplateExpression",
-   "JSXOpeningElement",
   ].forEach(typeName => {
     def(typeName)
       .field("typeArguments", or(

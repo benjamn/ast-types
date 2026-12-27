@@ -593,10 +593,9 @@ export namespace namedTypes {
     expression: K.ChainElementKind;
   }
 
-  export interface OptionalCallExpression extends Omit<CallExpression, "type" | "optional" | "typeArguments"> {
+  export interface OptionalCallExpression extends Omit<CallExpression, "type" | "optional"> {
     type: "OptionalCallExpression";
     optional?: boolean;
-    typeArguments?: K.TypeParameterInstantiationKind | K.TSTypeParameterInstantiationKind | null;
   }
 
   export interface OptionalMemberExpression extends Omit<MemberExpression, "type" | "optional"> {
