@@ -3,6 +3,9 @@ import fs from "fs";
 import path from "path";
 import { parse } from "@babel/parser";
 import { getFieldNames, namedTypes, visit, builders } from "../main";
+import fork from "../fork";
+import es2022Def from "../def/es2022";
+import flowDef from "../def/flow";
 import fixtures from "./babel8-fixtures";
 
 function nodesIn(value: any, nodes: any[] = []): any[] {
@@ -14,6 +17,14 @@ function nodesIn(value: any, nodes: any[] = []): any[] {
   }
   return nodes;
 }
+
+// Babel 8 is published as ES modules only, and needs a version of
+// Node.js that can require them. The snapshots above cover older versions.
+const [major, minor] = process.versions.node.split(".").map(Number);
+const supported = major > 22 || (major === 22 && minor >= 18);
+const parse8: typeof parse | null = supported
+  ? require("babel-parser-8").parse
+  : null;
 
 describe("Babel 8 node shapes", function () {
   fixtures.forEach(({ name, code, node }) => {
@@ -114,14 +125,6 @@ describe("Babel 8 node shapes", function () {
 describe("Babel 8 parity with Babel 7", function () {
   this.timeout(60000);
 
-  // Babel 8 is published as ES modules only, and needs a version of
-  // Node.js that can require them. The snapshots above cover older versions.
-  const [major, minor] = process.versions.node.split(".").map(Number);
-  const supported = major > 22 || (major === 22 && minor >= 18);
-  const parse8: typeof parse | null = supported
-    ? require("babel-parser-8").parse
-    : null;
-
   const fixturesDir = path.resolve(
     __dirname, "..", "..", "src", "test", "data", "babel-parser", "test", "fixtures");
 
@@ -211,6 +214,28 @@ describe("Babel 8 parity with Babel 7", function () {
 });
 
 describe("Babel 8 type parameters and mapped types", function () {
+  it("finds type parameters in the scope of a parsed Babel 8 AST", function () {
+    if (!parse8) {
+      this.skip();
+      return;
+    }
+
+    const found: string[] = [];
+    visit(parse8("function f<T>(x: T): T { return x }", { plugins: ["typescript"] }), {
+      visitTSTypeReference(path) {
+        found.push(path.scope.lookupType("T").node.type);
+        return false;
+      }
+    });
+    assert.deepStrictEqual(found, ["FunctionDeclaration", "FunctionDeclaration"]);
+  });
+
+  it("does not define JSX types in forks without JSX", function () {
+    const custom = fork([es2022Def, flowDef]);
+    assert.strictEqual((custom.namedTypes as any).JSXOpeningElement, undefined);
+    assert.ok(custom.getFieldNames({ type: "OptionalCallExpression" }).includes("typeArguments"));
+  });
+
   it("registers type parameters named by an Identifier with the scope", function () {
     const node = builders.classDeclaration.from({
       id: builders.identifier("A"),
