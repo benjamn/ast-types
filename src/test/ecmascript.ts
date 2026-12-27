@@ -1473,6 +1473,26 @@ describe("catch block scope", function() {
     assert.strictEqual(catchScope.lookup("f"), fooScope);
     assert.strictEqual(catchScope.lookup("e"), fooScope);
   });
+
+  it("should support destructured catch parameters", function () {
+    const file = babelParse([
+      "function foo() {",
+      "  try {",
+      "    bar();",
+      "  } catch ({ m, n: [o] }) {",
+      "    var f = m;",
+      "  }",
+      "}",
+    ].join("\n"));
+
+    const fooPath = new NodePath(file).get("program", "body", 0);
+    const fooScope = fooPath.get("body").scope;
+    const catchScope = fooPath.get("body", "body", 0, "handler", "body").scope;
+
+    assert.deepEqual(Object.keys(catchScope.getBindings()).sort(), ["m", "o"]);
+    assert.deepEqual(Object.keys(fooScope.getBindings()), ["f"]);
+    assert.strictEqual(catchScope.lookup("f"), fooScope);
+  });
 });
 
 describe("array and object pattern scope", function() {
