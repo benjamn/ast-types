@@ -3,6 +3,16 @@
 Notable changes to `ast-types`, newest first. Entries under **Unreleased**
 describe what is on `master` but not yet published to npm.
 
+## Unreleased
+
+### Bug fixes
+
+- Scope lookup no longer throws inside a `catch` clause without a
+  parameter (`try {} catch {}`). Declarations in its body still belong to
+  the enclosing scope.
+- `builders.regExpLiteral` now sets `extra.raw` to the source of the
+  regular expression instead of `/undefined/`.
+
 ## v0.16.3 (2026-08-30)
 
 ### Syntax support

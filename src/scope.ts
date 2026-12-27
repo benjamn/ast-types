@@ -197,11 +197,13 @@ export default function scopePlugin(fork: Fork) {
       }
     }
     if (ScopeType.check(node)) {
-      if (namedTypes.CatchClause.check(node) && node.param !== null) {
+      if (namedTypes.CatchClause.check(node)) {
         // A catch clause establishes a new scope but the only variable
         // bound in that scope is the catch parameter. Any other
         // declarations create bindings in the outer scope.
-        addPattern(path.get("param"), bindings);
+        if (node.param) {
+          addPattern(path.get("param"), bindings);
+        }
       } else {
         recursiveScanScope(path, bindings, scopeTypes);
       }
@@ -311,7 +313,11 @@ export default function scopePlugin(fork: Fork) {
       addTypePattern(path.get("id"), scopeTypes);
 
     } else if (ScopeType.check(node)) {
-      if (
+      if (namedTypes.CatchClause.check(node) && !node.param) {
+        // Without a catch parameter to shadow them, all declarations in
+        // the catch body count as bindings in the outer scope.
+        recursiveScanScope(path.get("body"), bindings, scopeTypes);
+      } else if (
         namedTypes.CatchClause.check(node) &&
         // TODO Broaden this to accept any pattern.
         namedTypes.Identifier.check(node.param)
