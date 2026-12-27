@@ -29,6 +29,7 @@ const REQUIRED_BUILD_PARAMS: { [typeName: string]: string | undefined } = {
   TSConstructSignatureDeclaration: "parameters",
   TSEnumDeclaration: "members",
   TSImportType: "argument",
+  TSMappedType: "typeParameter",
 };
 
 const NAMED_TYPES_ID = b.identifier("namedTypes");

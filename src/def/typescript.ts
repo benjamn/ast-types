@@ -68,7 +68,8 @@ export default function (fork: Fork) {
   def("TSQualifiedName")
     .bases("Node")
     .build("left", "right")
-    .field("left", TSEntityName)
+    // Babel 8 represents the this in typeof this.x as a ThisExpression.
+    .field("left", or(TSEntityName, def("ThisExpression")))
     .field("right", TSEntityName);
 
   def("TSAsExpression")
@@ -261,7 +262,15 @@ export default function (fork: Fork) {
     .bases("TSType")
     .build("typeParameter", "typeAnnotation")
     .field("readonly", or(Boolean, "+", "-"), defaults["false"])
-    .field("typeParameter", def("TSTypeParameter"))
+    // Babel 8 replaces typeParameter with key and constraint, which must
+    // appear together.
+    .field("key", or(def("Identifier"), void 0), defaults["undefined"])
+    .field("constraint", or(def("TSType"), void 0),
+           function (this: { [field: string]: any }) {
+             return this.key === void 0 ? void 0 : null;
+           })
+    .field("typeParameter", or(def("TSTypeParameter"), void 0), legacyFieldDefault("key"))
+    .field("nameType", or(def("TSType"), null), defaults["null"])
     .field("optional", or(Boolean, "+", "-"), defaults["false"])
     .field("typeAnnotation",
            or(def("TSType"), null),
@@ -384,7 +393,12 @@ export default function (fork: Fork) {
   def("TSTypeQuery")
     .bases("TSType", "TSHasOptionalTypeParameterInstantiation")
     .build("exprName")
-    .field("exprName", or(TSEntityName, def("TSImportType")));
+    .field("exprName", or(
+      TSEntityName,
+      def("TSImportType"),
+      // Babel 8 represents typeof this with a ThisExpression.
+      def("ThisExpression"),
+    ));
 
   // Inferred from Babylon's tsParseTypeMember method.
   var TSTypeMember = or(
@@ -515,13 +529,26 @@ export default function (fork: Fork) {
     .build("expression", "typeParameters")
     .field("expression", TSEntityName);
 
+  // Babel 8 replaces TSExpressionWithTypeArguments with these two types,
+  // depending on whether the clause belongs to a class or an interface.
+  ["TSClassImplements",
+   "TSInterfaceHeritage",
+  ].forEach(typeName => {
+    def(typeName)
+      .bases("Node", "TSHasOptionalTypeParameterInstantiation")
+      .build("expression", "typeArguments")
+      .field("expression", def("Expression"));
+  });
+
   def("TSInterfaceDeclaration")
     .bases("Declaration", "TSHasOptionalTypeParameters")
     .build("id", "body")
     .field("id", TSEntityName)
     .field("declare", Boolean, defaults["false"])
     .field("extends",
-           or([def("TSExpressionWithTypeArguments")], null),
+           or([def("TSExpressionWithTypeArguments")],
+              [def("TSInterfaceHeritage")],
+              null),
            defaults["null"])
     .field("body", def("TSInterfaceBody"));
 

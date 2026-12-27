@@ -73,9 +73,16 @@ export default function (fork: Fork) {
                 def("TSTypeParameterInstantiation"),
                 null),
              defaults["null"])
+      // Babel 8 renames superTypeParameters to superTypeArguments.
+      .field("superTypeArguments",
+             or(def("TypeParameterInstantiation"),
+                def("TSTypeParameterInstantiation"),
+                null),
+             defaults["null"])
       .field("implements",
              or([def("ClassImplements")],
-                [def("TSExpressionWithTypeArguments")]),
+                [def("TSExpressionWithTypeArguments")],
+                [def("TSClassImplements")]),
              defaults.emptyArray);
   });
 };

@@ -138,6 +138,7 @@ export interface Visitor<M = {}> {
     this: Context & M,
     path: NodePath<namedTypes.TSExpressionWithTypeArguments>
   ): any;
+  visitTSClassImplements?(this: Context & M, path: NodePath<namedTypes.TSClassImplements>): any;
   visitFlow?(this: Context & M, path: NodePath<namedTypes.Flow>): any;
   visitFlowType?(this: Context & M, path: NodePath<namedTypes.FlowType>): any;
   visitAnyTypeAnnotation?(this: Context & M, path: NodePath<namedTypes.AnyTypeAnnotation>): any;
@@ -305,6 +306,7 @@ export interface Visitor<M = {}> {
   visitTSExportAssignment?(this: Context & M, path: NodePath<namedTypes.TSExportAssignment>): any;
   visitTSNamespaceExportDeclaration?(this: Context & M, path: NodePath<namedTypes.TSNamespaceExportDeclaration>): any;
   visitTSInterfaceBody?(this: Context & M, path: NodePath<namedTypes.TSInterfaceBody>): any;
+  visitTSInterfaceHeritage?(this: Context & M, path: NodePath<namedTypes.TSInterfaceHeritage>): any;
   visitTSInterfaceDeclaration?(this: Context & M, path: NodePath<namedTypes.TSInterfaceDeclaration>): any;
   visitTSParameterProperty?(this: Context & M, path: NodePath<namedTypes.TSParameterProperty>): any;
 }

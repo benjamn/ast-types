@@ -931,9 +931,10 @@ export interface ClassDeclarationBuilder {
       comments?: K.CommentKind[] | null;
       decorators?: K.DecoratorKind[] | null;
       id: K.IdentifierKind | null;
-      implements?: K.ClassImplementsKind[] | K.TSExpressionWithTypeArgumentsKind[];
+      implements?: K.ClassImplementsKind[] | K.TSExpressionWithTypeArgumentsKind[] | K.TSClassImplementsKind[];
       loc?: K.SourceLocationKind | null;
       superClass?: K.ExpressionKind | null;
+      superTypeArguments?: K.TypeParameterInstantiationKind | K.TSTypeParameterInstantiationKind | null;
       superTypeParameters?: K.TypeParameterInstantiationKind | K.TSTypeParameterInstantiationKind | null;
       typeParameters?: K.TypeParameterDeclarationKind | K.TSTypeParameterDeclarationKind | null;
     }
@@ -952,9 +953,10 @@ export interface ClassExpressionBuilder {
       comments?: K.CommentKind[] | null;
       decorators?: K.DecoratorKind[] | null;
       id?: K.IdentifierKind | null;
-      implements?: K.ClassImplementsKind[] | K.TSExpressionWithTypeArgumentsKind[];
+      implements?: K.ClassImplementsKind[] | K.TSExpressionWithTypeArgumentsKind[] | K.TSClassImplementsKind[];
       loc?: K.SourceLocationKind | null;
       superClass?: K.ExpressionKind | null;
+      superTypeArguments?: K.TypeParameterInstantiationKind | K.TSTypeParameterInstantiationKind | null;
       superTypeParameters?: K.TypeParameterInstantiationKind | K.TSTypeParameterInstantiationKind | null;
       typeParameters?: K.TypeParameterDeclarationKind | K.TSTypeParameterDeclarationKind | null;
     }
@@ -1633,6 +1635,22 @@ export interface TSExpressionWithTypeArgumentsBuilder {
       typeParameters?: K.TSTypeParameterInstantiationKind | null;
     }
   ): namedTypes.TSExpressionWithTypeArguments;
+}
+
+export interface TSClassImplementsBuilder {
+  (
+    expression: K.ExpressionKind,
+    typeArguments?: K.TSTypeParameterInstantiationKind | null
+  ): namedTypes.TSClassImplements;
+  from(
+    params: {
+      comments?: K.CommentKind[] | null;
+      expression: K.ExpressionKind;
+      loc?: K.SourceLocationKind | null;
+      typeArguments?: K.TSTypeParameterInstantiationKind | null;
+      typeParameters?: K.TSTypeParameterInstantiationKind | null;
+    }
+  ): namedTypes.TSClassImplements;
 }
 
 export interface AnyTypeAnnotationBuilder {
@@ -2936,13 +2954,13 @@ export interface TopicReferenceBuilder {
 
 export interface TSQualifiedNameBuilder {
   (
-    left: K.IdentifierKind | K.TSQualifiedNameKind,
+    left: K.IdentifierKind | K.TSQualifiedNameKind | K.ThisExpressionKind,
     right: K.IdentifierKind | K.TSQualifiedNameKind
   ): namedTypes.TSQualifiedName;
   from(
     params: {
       comments?: K.CommentKind[] | null;
-      left: K.IdentifierKind | K.TSQualifiedNameKind;
+      left: K.IdentifierKind | K.TSQualifiedNameKind | K.ThisExpressionKind;
       loc?: K.SourceLocationKind | null;
       right: K.IdentifierKind | K.TSQualifiedNameKind;
     }
@@ -3361,11 +3379,14 @@ export interface TSMappedTypeBuilder {
   from(
     params: {
       comments?: K.CommentKind[] | null;
+      constraint?: K.TSTypeKind | undefined;
+      key?: K.IdentifierKind | undefined;
       loc?: K.SourceLocationKind | null;
+      nameType?: K.TSTypeKind | null;
       optional?: boolean | "+" | "-";
       readonly?: boolean | "+" | "-";
       typeAnnotation?: K.TSTypeKind | null;
-      typeParameter: K.TSTypeParameterKind;
+      typeParameter?: K.TSTypeParameterKind | undefined;
     }
   ): namedTypes.TSMappedType;
 }
@@ -3567,11 +3588,13 @@ export interface TSEnumMemberBuilder {
 }
 
 export interface TSTypeQueryBuilder {
-  (exprName: K.IdentifierKind | K.TSQualifiedNameKind | K.TSImportTypeKind): namedTypes.TSTypeQuery;
+  (
+    exprName: K.IdentifierKind | K.TSQualifiedNameKind | K.TSImportTypeKind | K.ThisExpressionKind
+  ): namedTypes.TSTypeQuery;
   from(
     params: {
       comments?: K.CommentKind[] | null;
-      exprName: K.IdentifierKind | K.TSQualifiedNameKind | K.TSImportTypeKind;
+      exprName: K.IdentifierKind | K.TSQualifiedNameKind | K.TSImportTypeKind | K.ThisExpressionKind;
       loc?: K.SourceLocationKind | null;
       typeArguments?: K.TSTypeParameterInstantiationKind | null;
       typeParameters?: K.TSTypeParameterInstantiationKind | null;
@@ -3774,6 +3797,22 @@ export interface TSInterfaceBodyBuilder {
   ): namedTypes.TSInterfaceBody;
 }
 
+export interface TSInterfaceHeritageBuilder {
+  (
+    expression: K.ExpressionKind,
+    typeArguments?: K.TSTypeParameterInstantiationKind | null
+  ): namedTypes.TSInterfaceHeritage;
+  from(
+    params: {
+      comments?: K.CommentKind[] | null;
+      expression: K.ExpressionKind;
+      loc?: K.SourceLocationKind | null;
+      typeArguments?: K.TSTypeParameterInstantiationKind | null;
+      typeParameters?: K.TSTypeParameterInstantiationKind | null;
+    }
+  ): namedTypes.TSInterfaceHeritage;
+}
+
 export interface TSInterfaceDeclarationBuilder {
   (id: K.IdentifierKind | K.TSQualifiedNameKind, body: K.TSInterfaceBodyKind): namedTypes.TSInterfaceDeclaration;
   from(
@@ -3781,7 +3820,7 @@ export interface TSInterfaceDeclarationBuilder {
       body: K.TSInterfaceBodyKind;
       comments?: K.CommentKind[] | null;
       declare?: boolean;
-      extends?: K.TSExpressionWithTypeArgumentsKind[] | null;
+      extends?: K.TSExpressionWithTypeArgumentsKind[] | K.TSInterfaceHeritageKind[] | null;
       id: K.IdentifierKind | K.TSQualifiedNameKind;
       loc?: K.SourceLocationKind | null;
       typeParameters?: K.TSTypeParameterDeclarationKind | null | undefined;
@@ -3916,6 +3955,7 @@ export interface builders {
   tsTypeParameterDeclaration: TSTypeParameterDeclarationBuilder;
   classImplements: ClassImplementsBuilder;
   tsExpressionWithTypeArguments: TSExpressionWithTypeArgumentsBuilder;
+  tsClassImplements: TSClassImplementsBuilder;
   anyTypeAnnotation: AnyTypeAnnotationBuilder;
   emptyTypeAnnotation: EmptyTypeAnnotationBuilder;
   mixedTypeAnnotation: MixedTypeAnnotationBuilder;
@@ -4075,6 +4115,7 @@ export interface builders {
   tsExportAssignment: TSExportAssignmentBuilder;
   tsNamespaceExportDeclaration: TSNamespaceExportDeclarationBuilder;
   tsInterfaceBody: TSInterfaceBodyBuilder;
+  tsInterfaceHeritage: TSInterfaceHeritageBuilder;
   tsInterfaceDeclaration: TSInterfaceDeclarationBuilder;
   tsParameterProperty: TSParameterPropertyBuilder;
   [builderName: string]: any;
