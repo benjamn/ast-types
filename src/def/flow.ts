@@ -419,18 +419,6 @@ export default function (fork: Fork) {
   def("Function")
     .field("predicate", or(def("FlowPredicate"), null), defaults["null"]);
 
-  def("CallExpression")
-    .field("typeArguments", or(
-      null,
-      def("TypeParameterInstantiation"),
-    ), defaults["null"]);
-
-  def("NewExpression")
-    .field("typeArguments", or(
-      null,
-      def("TypeParameterInstantiation"),
-    ), defaults["null"]);
-
   // Enums
   def("EnumDeclaration")
     .bases("Declaration")

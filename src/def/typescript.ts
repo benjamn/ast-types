@@ -46,6 +46,9 @@ export default function (fork: Fork) {
   def("TSHasOptionalTypeParameterInstantiation")
     .field("typeParameters",
            or(def("TSTypeParameterInstantiation"), null),
+           defaults["null"])
+    .field("typeArguments",
+           or(def("TSTypeParameterInstantiation"), null),
            defaults["null"]);
 
   // An abstract (non-buildable) base type that provide a commonly-needed
@@ -133,14 +136,17 @@ export default function (fork: Fork) {
     ));
 
   def("TemplateLiteral")
-    // The TemplateLiteral type appears to be reused for TypeScript template
-    // literal types (instead of introducing a new TSTemplateLiteralType type),
-    // so we allow the templateLiteral.expressions array to be either all
-    // expressions or all TypeScript types.
+    // Babel 7 reuses TemplateLiteral for TypeScript template literal types.
     .field("expressions", or(
       [def("Expression")],
       [def("TSType")],
     ));
+
+  def("TSTemplateLiteralType")
+    .bases("TSType")
+    .build("quasis", "types")
+    .field("quasis", [def("TemplateElement")])
+    .field("types", [def("TSType")]);
 
   ["TSUnionType",
    "TSIntersectionType",
@@ -176,6 +182,16 @@ export default function (fork: Fork) {
     def("ObjectPattern")
   )];
 
+  // Require one spelling, without aliasing a child into both fields: visitors
+  // must traverse and replace the actual Babel 7 or Babel 8 property once.
+  // Register the modern field first so .from populates it before this default.
+  // Returning null when both are missing preserves validation of required fields.
+  function legacyFieldDefault(modernField: string) {
+    return function (this: { [field: string]: any }) {
+      return this[modernField] === void 0 ? null : void 0;
+    };
+  }
+
   ["TSFunctionType",
    "TSConstructorType",
   ].forEach(typeName => {
@@ -184,7 +200,8 @@ export default function (fork: Fork) {
              "TSHasOptionalTypeParameters",
              "TSHasOptionalTypeAnnotation")
       .build("parameters")
-      .field("parameters", ParametersType);
+      .field("params", or(ParametersType, void 0), defaults["undefined"])
+      .field("parameters", or(ParametersType, void 0), legacyFieldDefault("params"));
   });
 
   def("TSDeclareFunction")
@@ -319,7 +336,8 @@ export default function (fork: Fork) {
     .field("key", def("Expression"))
     .field("computed", Boolean, defaults["false"])
     .field("optional", Boolean, defaults["false"])
-    .field("parameters", ParametersType);
+    .field("params", or(ParametersType, void 0), defaults["undefined"])
+    .field("parameters", or(ParametersType, void 0), legacyFieldDefault("params"));
 
   def("TSTypePredicate")
     .bases("TSTypeAnnotation", "TSType")
@@ -339,7 +357,18 @@ export default function (fork: Fork) {
              "TSHasOptionalTypeParameters",
              "TSHasOptionalTypeAnnotation")
       .build("parameters", "typeAnnotation")
-      .field("parameters", ParametersType);
+      .field("params", or(ParametersType, void 0), defaults["undefined"])
+      .field("parameters", or(ParametersType, void 0), legacyFieldDefault("params"));
+  });
+
+  ["TSFunctionType",
+   "TSConstructorType",
+   "TSMethodSignature",
+   "TSCallSignatureDeclaration",
+   "TSConstructSignatureDeclaration",
+  ].forEach(typeName => {
+    def(typeName)
+      .field("returnType", or(def("TSTypeAnnotation"), null), defaults["null"]);
   });
 
   def("TSEnumMember")
@@ -408,10 +437,16 @@ export default function (fork: Fork) {
     .field("id", def("Identifier"))
     .field("const", Boolean, defaults["false"])
     .field("declare", Boolean, defaults["false"])
-    .field("members", [def("TSEnumMember")])
+    .field("body", or(def("TSEnumBody"), void 0), defaults["undefined"])
+    .field("members", or([def("TSEnumMember")], void 0), legacyFieldDefault("body"))
     .field("initializer",
            or(def("Expression"), null),
            defaults["null"]);
+
+  def("TSEnumBody")
+    .bases("Node")
+    .build("members")
+    .field("members", [def("TSEnumMember")]);
 
   def("TSTypeAliasDeclaration")
     .bases("Declaration", "TSHasOptionalTypeParameters")
@@ -440,7 +475,8 @@ export default function (fork: Fork) {
   def("TSImportType")
     .bases("TSType", "TSHasOptionalTypeParameterInstantiation")
     .build("argument", "qualifier", "typeParameters")
-    .field("argument", StringLiteral)
+    .field("source", or(StringLiteral, void 0), defaults["undefined"])
+    .field("argument", or(StringLiteral, void 0), legacyFieldDefault("source"))
     .field("qualifier", or(TSEntityName, void 0), defaults["undefined"])
     // Import attributes, e.g. import("./m", { with: { type: "json" } }).
     .field("options", or(def("Expression"), null), defaults["null"]);
