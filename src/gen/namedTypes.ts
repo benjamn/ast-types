@@ -509,7 +509,7 @@ export namespace namedTypes {
     specifiers?: (K.ImportSpecifierKind | K.ImportNamespaceSpecifierKind | K.ImportDefaultSpecifierKind)[];
     source: K.LiteralKind;
     importKind?: "value" | "type" | "typeof";
-    attributes?: K.ImportAttributeKind[];
+    attributes?: K.ImportAttributeKind[] | undefined;
     assertions?: K.ImportAttributeKind[] | undefined;
   }
 
@@ -519,7 +519,7 @@ export namespace namedTypes {
     specifiers?: (K.ExportSpecifierKind | K.ExportBatchSpecifierKind | K.ExportNamespaceSpecifierKind | K.ExportDefaultSpecifierKind)[];
     source?: K.LiteralKind | null;
     exportKind?: "value" | "type";
-    attributes?: K.ImportAttributeKind[];
+    attributes?: K.ImportAttributeKind[] | undefined;
     assertions?: K.ImportAttributeKind[] | undefined;
   }
 
@@ -538,7 +538,7 @@ export namespace namedTypes {
     source: K.LiteralKind;
     exportKind?: "value" | "type";
     exported?: K.IdentifierKind | null | undefined;
-    attributes?: K.ImportAttributeKind[];
+    attributes?: K.ImportAttributeKind[] | undefined;
     assertions?: K.ImportAttributeKind[] | undefined;
   }
 

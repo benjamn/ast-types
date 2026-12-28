@@ -50,7 +50,8 @@ Babel 7.
   property is now `undefined` when a class has no `implements` clause.
 - Likewise, `import` and `export` declarations no longer gain an empty
   `assertions` array, which made `@babel/generator` 7 print import attributes
-  with the obsolete `assert` keyword instead of `with`.
+  with the obsolete `assert` keyword instead of `with`. The property is
+  now `undefined` when absent.
 
 ## v0.16.4 (2026-12-28)
 

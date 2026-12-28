@@ -71,11 +71,12 @@ export default function (fork: Fork) {
     "ExportAllDeclaration",
     "ExportNamedDeclaration",
   ].forEach(decl => {
+    // Older parsers use the original name, assertions. Neither field defaults
+    // to an empty array, because the presence of either one affects how Babel
+    // prints the other: empty attributes hide assertions, and empty assertions
+    // print attributes with the obsolete `assert` keyword.
     def(decl)
-      .field("attributes", [def("ImportAttribute")], defaults.emptyArray)
-      // The original name of the field, still used by older parsers. It does
-      // not default to an empty array, because its presence makes Babel 7 print
-      // the attributes with the obsolete `assert` keyword instead of `with`.
+      .field("attributes", or([def("ImportAttribute")], void 0), defaults["undefined"])
       .field("assertions", or([def("ImportAttribute")], void 0), defaults["undefined"]);
   });
 

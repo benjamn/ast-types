@@ -2851,6 +2851,22 @@ describe("import attributes", function () {
       b.importDeclaration.from({ source, assertions: [attribute()] }), true);
   });
 
+  it("does not add attributes to declarations with legacy assertions", function () {
+    // Babel prints attributes in preference to assertions, even if empty.
+    [
+      'import x from "./x.json" assert { type: "json" };',
+      'export { default as x } from "./x.json" assert { type: "json" };',
+      'export * from "./x.json" assert { type: "json" };',
+    ].forEach(code => {
+      const ast = babelParse(code, { sourceType: "module", plugins: ["importAssertions"] });
+      visit(ast, {});
+      const node: any = ast.program.body[0];
+      assert.strictEqual(node.attributes, void 0, code);
+      assert.strictEqual(node.assertions.length, 1, code);
+      n.File.assert(ast, true);
+    });
+  });
+
   it("builds and checks the attributes of declarations", function () {
     const source = b.stringLiteral("./x.json");
     const node = b.importDeclaration.from({ specifiers: [], source, attributes: [attribute()] });

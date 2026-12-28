@@ -1022,7 +1022,7 @@ export interface ImportDeclarationBuilder {
   from(
     params: {
       assertions?: K.ImportAttributeKind[] | undefined;
-      attributes?: K.ImportAttributeKind[];
+      attributes?: K.ImportAttributeKind[] | undefined;
       comments?: K.CommentKind[] | null;
       importKind?: "value" | "type" | "typeof";
       loc?: K.SourceLocationKind | null;
@@ -1041,7 +1041,7 @@ export interface ExportNamedDeclarationBuilder {
   from(
     params: {
       assertions?: K.ImportAttributeKind[] | undefined;
-      attributes?: K.ImportAttributeKind[];
+      attributes?: K.ImportAttributeKind[] | undefined;
       comments?: K.CommentKind[] | null;
       declaration?: K.DeclarationKind | null;
       exportKind?: "value" | "type";
@@ -1082,7 +1082,7 @@ export interface ExportAllDeclarationBuilder {
   from(
     params: {
       assertions?: K.ImportAttributeKind[] | undefined;
-      attributes?: K.ImportAttributeKind[];
+      attributes?: K.ImportAttributeKind[] | undefined;
       comments?: K.CommentKind[] | null;
       exportKind?: "value" | "type";
       exported?: K.IdentifierKind | null | undefined;
