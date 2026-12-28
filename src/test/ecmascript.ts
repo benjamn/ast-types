@@ -4,6 +4,7 @@ import * as espree from "espree";
 import * as esprimaFb from "esprima-fb";
 import { Literal } from "estree";
 import * as babelTypes from "@babel/types";
+import { parse as babelParse } from "@babel/parser";
 import fork from "../fork";
 import {
   Type,
@@ -162,6 +163,38 @@ describe("isSupertypeOf", function() {
       def("DebuggerStatement")));
 
     // TODO Make this test case more exhaustive.
+  });
+
+  it("should recognize a type only once it has been finalized", function() {
+    const { Type, namedTypes, finalize } = fork([coreDef]);
+    const late = Type.def("LateExpression").bases("Expression");
+    const node = { type: "LateExpression" };
+
+    assert.strictEqual(namedTypes.Expression.check(node), false);
+    finalize();
+    assert.strictEqual(namedTypes.Expression.check(node), true);
+    assert.strictEqual(namedTypes.Statement.check(node), false);
+    assert.ok(Type.def("Node").isSupertypeOf(late));
+  });
+
+  it("should finalize a type whose supertype was missing at first", function() {
+    const { Type, namedTypes, finalize } = fork([coreDef]);
+    const child = Type.def("Child").bases("Node", "Missing");
+    const node = { type: "Child" };
+
+    assert.throws(finalize, /unknown supertype name "Missing"/);
+    assert.strictEqual(namedTypes.Node.check(node), false);
+
+    const missing = Type.def("Missing").bases("Node");
+    finalize();
+    assert.strictEqual(namedTypes.Node.check(node), true);
+    assert.ok(missing.isSupertypeOf(child));
+  });
+
+  it("should not mistake Object.prototype properties for types", function() {
+    ["__proto__", "constructor", "hasOwnProperty"].forEach(function (type) {
+      assert.strictEqual(n.Node.check({ type }), false);
+    });
   });
 });
 
@@ -1413,6 +1446,53 @@ describe("catch block scope", function() {
     assert.strictEqual(closureScope.lookup("e"), catchScope);
     assert.strictEqual(closureScope.lookup("f"), fooScope);
   });
+
+  it("should not require a catch parameter", function () {
+    const file = babelParse([
+      "function foo(e) {",
+      "  try {",
+      "    bar();",
+      "  } catch {",
+      "    var f = e;",
+      "    use(f);",
+      "  }",
+      "}",
+    ].join("\n"));
+
+    const fooPath = new NodePath(file).get("program", "body", 0);
+    const fooScope = fooPath.get("body").scope;
+    const catchPath = fooPath.get("body", "body", 0, "handler");
+    const catchScope = catchPath.get("body").scope;
+
+    n.CatchClause.assert(catchScope.node);
+    assert.strictEqual(catchScope.node.param, null);
+    assert.deepEqual(Object.keys(catchScope.getBindings()), []);
+
+    // Declarations in the catch body still belong to the outer scope.
+    assert.strictEqual(catchScope.declares("f"), false);
+    assert.strictEqual(catchScope.lookup("f"), fooScope);
+    assert.strictEqual(catchScope.lookup("e"), fooScope);
+  });
+
+  it("should support destructured catch parameters", function () {
+    const file = babelParse([
+      "function foo() {",
+      "  try {",
+      "    bar();",
+      "  } catch ({ m, n: [o] }) {",
+      "    var f = m;",
+      "  }",
+      "}",
+    ].join("\n"));
+
+    const fooPath = new NodePath(file).get("program", "body", 0);
+    const fooScope = fooPath.get("body").scope;
+    const catchScope = fooPath.get("body", "body", 0, "handler", "body").scope;
+
+    assert.deepEqual(Object.keys(catchScope.getBindings()).sort(), ["m", "o"]);
+    assert.deepEqual(Object.keys(fooScope.getBindings()), ["f"]);
+    assert.strictEqual(catchScope.lookup("f"), fooScope);
+  });
 });
 
 describe("array and object pattern scope", function() {
@@ -2342,6 +2422,12 @@ describe("RegExpLiteral nodes", function() {
 
     regex.pattern = 1234;
     assert.strictEqual(n.Literal.check(regExpLiteral, true), false);
+  });
+
+  it("should derive extra.raw from the pattern and flags", function() {
+    const { extra } = b.regExpLiteral("a/b.c", "gi");
+    assert.strictEqual(extra!.raw, "/a\\/b.c/gi");
+    assert.strictEqual(String(extra!.rawValue), extra!.raw);
   });
 });
 

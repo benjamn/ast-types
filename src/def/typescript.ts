@@ -300,7 +300,7 @@ export default function (fork: Fork) {
 
   def("TSTypeOperator")
     .bases("TSType")
-    .build("operator")
+    .build("operator", "typeAnnotation")
     .field("operator", String)
     .field("typeAnnotation", def("TSType"));
 

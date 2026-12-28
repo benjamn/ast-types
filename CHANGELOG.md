@@ -21,6 +21,25 @@ reading those properties must handle the parser's spelling. Existing
 valid positional builder calls retain their argument order and behavior;
 use `.from` to build the Babel 8 shapes.
 
+## v0.16.4 (2026-12-28)
+
+### Bug fixes
+
+- Scope lookup no longer throws inside a `catch` clause without a
+  parameter (`try {} catch {}`).
+- Declarations in the body of a `catch` clause without a parameter, or with
+  a destructured one, are no longer missing from the enclosing scope.
+- `builders.regExpLiteral` now sets `extra.raw` to the source of the
+  regular expression instead of `/undefined/`.
+- `builders.tsTypeOperator` now takes its required `typeAnnotation` as a
+  second argument, as in `b.tsTypeOperator("keyof", type)`. Calling it with
+  only an operator always threw, and is now a TypeScript error as well.
+
+### Performance
+
+- Type checks look up node types and their supertypes in a `Map` and a
+  `Set`, which is slightly faster than using plain objects.
+
 ## v0.16.3 (2026-08-30)
 
 ### Syntax support
