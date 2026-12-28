@@ -201,7 +201,9 @@ export default function scopePlugin(fork: Fork) {
         // A catch clause establishes a new scope but the only variable
         // bound in that scope is the catch parameter. Any other
         // declarations create bindings in the outer scope.
-        addPattern(path.get("param"), bindings);
+        if (node.param) {
+          addPattern(path.get("param"), bindings);
+        }
       } else {
         recursiveScanScope(path, bindings, scopeTypes);
       }
@@ -311,13 +313,15 @@ export default function scopePlugin(fork: Fork) {
       addTypePattern(path.get("id"), scopeTypes);
 
     } else if (ScopeType.check(node)) {
-      if (
-        namedTypes.CatchClause.check(node) &&
-        // TODO Broaden this to accept any pattern.
-        namedTypes.Identifier.check(node.param)
-      ) {
-        var catchParamName = node.param.name;
-        var hadBinding = hasOwn.call(bindings, catchParamName);
+      if (namedTypes.CatchClause.check(node)) {
+        // Only a simple catch parameter can share its name with a var
+        // declaration in the catch body. For a destructured parameter,
+        // that is a syntax error.
+        const catchParamName = namedTypes.Identifier.check(node.param)
+          ? node.param.name
+          : null;
+        const hadBinding = catchParamName !== null &&
+          hasOwn.call(bindings, catchParamName);
 
         // Any declarations that occur inside the catch body that do
         // not have the same name as the catch parameter should count
@@ -328,7 +332,7 @@ export default function scopePlugin(fork: Fork) {
         // created while scanning the catch body, ignore it because it
         // actually refers to the catch parameter and not the outer
         // scope that we're currently scanning.
-        if (!hadBinding) {
+        if (catchParamName !== null && !hadBinding) {
           delete bindings[catchParamName];
         }
       }

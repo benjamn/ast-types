@@ -1,8 +1,8 @@
 import assert from "assert";
 import fs from "fs";
 import path from "path";
-import glob from "glob";
-import { parse as babelParse, ParseError, ParserOptions, ParserPlugin } from "@babel/parser";
+import { globSync } from "glob";
+import { parse as babelParse, ParseError, ParserOptions } from "@babel/parser";
 import fork from "../fork";
 import esProposalsDef from '../def/es-proposals';
 import typescriptDef from "../def/typescript";
@@ -27,12 +27,8 @@ const babelParserDir = path.resolve(
 const babelTSFixturesDir =
   path.join(babelParserDir, "test", "fixtures", "typescript");
 
-glob("**/input.ts", {
-  cwd: babelTSFixturesDir,
-}, (error, files) => {
-  if (error) {
-    throw error;
-  }
+(() => {
+  const files = globSync("**/input.ts", { cwd: babelTSFixturesDir });
 
   if (files.length < 10) {
     throw new Error(`Unexpectedly few **/input.ts files matched (${
@@ -43,10 +39,6 @@ glob("**/input.ts", {
   }
 
   describe("Whole-program validation for Babel TypeScript tests", function () {
-    if (error) {
-      throw error;
-    }
-
     files.forEach((tsPath: any) => {
       const fullPath = path.join(babelTSFixturesDir, tsPath);
       const pkgRootRelPath = path.relative(pkgRootDir, fullPath);
@@ -75,9 +67,12 @@ glob("**/input.ts", {
               ) {
                 // Most parsing errors are checked this way, thanks to
                 // errorRecovery: true.
+                // Note: only one of ast/expected is guaranteed to have a
+                // non-empty errors array here, so neither .errors access can
+                // assume the other side has one.
                 assert.deepEqual(
-                  ast.errors.map(normalizeErrorString),
-                  expected.errors.map(normalizeErrorString),
+                  (ast.errors || []).map(normalizeErrorString),
+                  (expected && expected.errors || []).map(normalizeErrorString),
                 );
               } else if (
                 ast.program &&
@@ -147,14 +142,20 @@ glob("**/input.ts", {
   }
 
   function getOptions(fullPath: string): ParserOptions {
-    var plugins = getPlugins(path.dirname(fullPath));
+    const dir = path.dirname(fullPath);
     return {
-      sourceType: "module",
-      plugins,
+      // Babel's fixtures default to sourceType: "module", but a few opt
+      // into "script" (e.g. to check that import/export is rejected).
+      sourceType: findFixtureOption(dir, "sourceType") || "module",
+      plugins: findFixtureOption(dir, "plugins") || ["typescript"],
     };
   }
 
-  function getPlugins(dir: string): ParserPlugin[] {
+  // Babel fixture directories may carry an options.json whose settings
+  // apply to every fixture beneath them, so walk upward from the fixture's
+  // own directory to the root of the TypeScript fixtures, returning the
+  // first value found for the given option.
+  function findFixtureOption(dir: string, name: string): any {
     try {
       var options = JSON.parse(fs.readFileSync(
         path.join(dir, "options.json")
@@ -163,29 +164,21 @@ glob("**/input.ts", {
       options = {};
     }
 
-    if (options.plugins) {
-      return options.plugins;
+    if (Object.prototype.hasOwnProperty.call(options, name)) {
+      return options[name];
     }
 
     if (dir !== babelTSFixturesDir) {
-      return getPlugins(path.dirname(dir));
+      return findFixtureOption(path.dirname(dir), name);
     }
-
-    return [
-      "typescript",
-    ];
   }
-});
+})();
 
 var tsCompilerDir = path.resolve(
   pkgRootDir, "src", "test", "data", "typescript-compiler");
 
-glob("**/*.ts", {
-  cwd: tsCompilerDir,
-}, (error, files) => {
-  if (error) {
-    throw error;
-  }
+(() => {
+  const files = globSync("**/*.ts", { cwd: tsCompilerDir });
 
   if (files.length < 10) {
     throw new Error(`Unexpectedly few **/*.ts files matched (${
@@ -196,10 +189,6 @@ glob("**/*.ts", {
   }
 
   describe("Whole-program validation for TypeScript codebase", function () {
-    if (error) {
-      throw error;
-    }
-
     this.timeout(20000);
 
     files.forEach((tsPath: string) => {
@@ -407,5 +396,253 @@ glob("**/*.ts", {
         }
       });
     });
+
+    it("issue #343: CallExpression with type parameters", function () {
+      const program = babelParse("fn<FetchResult>();", {
+        plugins: ["typescript"]
+      });
+
+      const identifiers: string[] = [];
+      
+      assertVisited(program, {
+        visitIdentifier(path) {
+          identifiers.push(path.node.name);
+          this.traverse(path);
+        }
+      });
+
+      assert.deepEqual(identifiers, ["FetchResult", "fn"]);
+    });
+
+    it("NewExpression with type parameters", function () {
+      const program = babelParse("new Container<Item>();", {
+        plugins: ["typescript"]
+      });
+
+      const identifiers: string[] = [];
+      
+      assertVisited(program, {
+        visitIdentifier(path) {
+          identifiers.push(path.node.name);
+          this.traverse(path);
+        }
+      });
+
+      assert.deepEqual(identifiers, ["Item", "Container"]);
+    });
+
+    it("OptionalCallExpression with type parameters", function () {
+      const program = babelParse("obj?.method<Result>();", {
+        plugins: ["typescript"]
+      });
+
+      const identifiers: string[] = [];
+      
+      assertVisited(program, {
+        visitIdentifier(path) {
+          identifiers.push(path.node.name);
+          this.traverse(path);
+        }
+      });
+
+      assert.deepEqual(identifiers, ["Result", "obj", "method"]);
+    });
+
+    it("Complex nested type parameters in CallExpression", function () {
+      const program = babelParse("func<Array<Map<string, User>>>(data);", {
+        plugins: ["typescript"]
+      });
+
+      const identifiers: string[] = [];      
+      assertVisited(program, {
+        visitIdentifier(path) {
+          identifiers.push(path.node.name);
+          this.traverse(path);
+        }
+      });
+
+      assert.deepEqual(identifiers, [ "User", "Map", "Array", "func", "data"]);
+    });
+
+    it("TaggedTemplateExpression with type parameters", function () {
+      const program = babelParse("gql<Result>`query { id }`;", {
+        plugins: ["typescript"]
+      });
+
+      const identifiers: string[] = [];
+      assertVisited(program, {
+        visitTaggedTemplateExpression(path) {
+          assert.strictEqual(
+            path.node.typeParameters?.type,
+            "TSTypeParameterInstantiation"
+          );
+          this.traverse(path);
+        },
+        visitIdentifier(path) {
+          identifiers.push(path.node.name);
+          this.traverse(path);
+        }
+      });
+
+      assert.deepEqual(identifiers, ["Result", "gql"]);
+      tsTypes.namedTypes.Program.assert(program.program, true);
+    });
+
+    it("TSTypeQuery with type parameters (instantiation expression)", function () {
+      const program = babelParse("type BoxedString = typeof makeBox<string>;", {
+        plugins: ["typescript"]
+      });
+
+      assertVisited(program, {
+        visitTSTypeQuery(path) {
+          assert.strictEqual(
+            path.node.typeParameters?.type,
+            "TSTypeParameterInstantiation"
+          );
+          this.traverse(path);
+        },
+        visitTSStringKeyword(path) {
+          this.traverse(path);
+        }
+      });
+
+      tsTypes.namedTypes.Program.assert(program.program, true);
+    });
+
+    it("JSXOpeningElement with type parameters", function () {
+      const program = babelParse('<Foo<Bar> baz="grault" />;', {
+        plugins: ["typescript", "jsx"]
+      });
+
+      assertVisited(program, {
+        visitJSXOpeningElement(path) {
+          assert.strictEqual(
+            path.node.typeParameters?.type,
+            "TSTypeParameterInstantiation"
+          );
+          this.traverse(path);
+        },
+        visitTSTypeReference(path) {
+          this.traverse(path);
+        }
+      });
+
+      tsTypes.namedTypes.Program.assert(program.program, true);
+    });
+
+    it("TSImportType with import attributes options", function () {
+      const program = babelParse(
+        'type Config = typeof import("./config.json", { with: { type: "json" } });',
+        { plugins: ["typescript"] }
+      );
+
+      assertVisited(program, {
+        visitTSImportType(path) {
+          assert.strictEqual(path.node.options?.type, "ObjectExpression");
+          this.traverse(path);
+        }
+      });
+
+      tsTypes.namedTypes.Program.assert(program.program, true);
+    });
+
+    it("optional and annotated binding patterns", function () {
+      const program = babelParse([
+        "declare function f(",
+        "  [a, b]?: [number, number],",
+        "  { c }?: { c: string },",
+        "): void;",
+      ].join("\n"), {
+        plugins: ["typescript"]
+      });
+
+      assertVisited(program, {
+        visitArrayPattern(path) {
+          assert.strictEqual(path.node.optional, true);
+          assert.strictEqual(path.node.typeAnnotation?.type, "TSTypeAnnotation");
+          this.traverse(path);
+        },
+        visitObjectPattern(path) {
+          assert.strictEqual(path.node.optional, true);
+          assert.strictEqual(path.node.typeAnnotation?.type, "TSTypeAnnotation");
+          this.traverse(path);
+        }
+      });
+
+      tsTypes.namedTypes.Program.assert(program.program, true);
+    });
+
+    it("using and await using declarations", function () {
+      const program = babelParse([
+        "using handle = open();",
+        "await using conn = connect();",
+      ].join("\n"), {
+        sourceType: "module",
+        plugins: ["typescript", "explicitResourceManagement", "topLevelAwait"]
+      });
+
+      const kinds: string[] = [];
+      assertVisited(program, {
+        visitVariableDeclaration(path) {
+          kinds.push(path.node.kind);
+          this.traverse(path);
+        }
+      });
+
+      assert.deepEqual(kinds, ["using", "await using"]);
+      tsTypes.namedTypes.Program.assert(program.program, true);
+    });
+
+    it("class declarations with decorators", function () {
+      const program = babelParse([
+        "@sealed",
+        "@log('registry')",
+        "class Service {}",
+      ].join("\n"), {
+        plugins: ["typescript", ["decorators", { decoratorsBeforeExport: false }]]
+      });
+
+      const decoratorExpressions: string[] = [];
+      assertVisited(program, {
+        visitClassDeclaration(path) {
+          assert.strictEqual(path.node.decorators?.length, 2);
+          this.traverse(path);
+        },
+        visitDecorator(path) {
+          decoratorExpressions.push(path.node.expression.type);
+          this.traverse(path);
+        }
+      });
+
+      assert.deepEqual(decoratorExpressions, ["Identifier", "CallExpression"]);
+      tsTypes.namedTypes.Program.assert(program.program, true);
+    });
+
+    it("optional AssignmentPattern", function () {
+      // TypeScript rejects a parameter that has both a question mark and an
+      // initializer, so @babel/parser can never produce this shape, but
+      // normalizing parsers (e.g. Oxc) define AssignmentPattern.optional.
+      const assignmentPattern = tsTypes.builders.assignmentPattern.from({
+        left: tsTypes.builders.identifier("x"),
+        right: tsTypes.builders.numericLiteral(1),
+        optional: true,
+      });
+
+      tsTypes.namedTypes.AssignmentPattern.assert(assignmentPattern, true);
+      assert.strictEqual(assignmentPattern.optional, true);
+    });
+
+    it("class expressions with decorators", function () {
+      const classExpression = tsTypes.builders.classExpression.from({
+        id: null,
+        body: tsTypes.builders.classBody([]),
+        decorators: [
+          tsTypes.builders.decorator(tsTypes.builders.identifier("sealed")),
+        ],
+      });
+
+      tsTypes.namedTypes.ClassExpression.assert(classExpression, true);
+      assert.strictEqual(classExpression.decorators?.length, 1);
+    });
   });
-});
+})();
