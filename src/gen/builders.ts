@@ -3409,7 +3409,7 @@ export interface TSIndexedAccessTypeBuilder {
 }
 
 export interface TSTypeOperatorBuilder {
-  (operator: string): namedTypes.TSTypeOperator;
+  (operator: string, typeAnnotation: K.TSTypeKind): namedTypes.TSTypeOperator;
   from(
     params: {
       comments?: K.CommentKind[] | null;
