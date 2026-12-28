@@ -45,6 +45,10 @@ Babel 7.
 
 - The `attributes` of `import` and `export` declarations, as in
   `import x from "./x.json" with { type: "json" }`, are now visited.
+- The `decorators` of class and object properties, and of parameters, as in
+  `@Input() name` and `constructor(@Inject() service)`, are now visited.
+- Builders no longer drop the `phase` of `ImportDeclaration` and
+  `ImportExpression` nodes, as in `import.source("x")`.
 - Visiting or building a class no longer gives it an empty `implements`
   array, which `@babel/generator` prints as `class C implements {}`. The
   property is now `undefined` when a class has no `implements` clause.

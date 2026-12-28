@@ -32,6 +32,7 @@ export interface IdentifierBuilder {
   from(
     params: {
       comments?: K.CommentKind[] | null;
+      decorators?: K.DecoratorKind[] | null | undefined;
       loc?: K.SourceLocationKind | null;
       name: string;
       optional?: boolean;
@@ -610,6 +611,7 @@ export interface RestElementBuilder {
     params: {
       argument: K.PatternKind;
       comments?: K.CommentKind[] | null;
+      decorators?: K.DecoratorKind[] | null | undefined;
       loc?: K.SourceLocationKind | null;
       typeAnnotation?: K.TypeAnnotationKind | K.TSTypeAnnotationKind | null;
     }
@@ -761,6 +763,7 @@ export interface ObjectPropertyBuilder {
       accessibility?: K.LiteralKind | null;
       comments?: K.CommentKind[] | null;
       computed?: boolean;
+      decorators?: K.DecoratorKind[] | null | undefined;
       key: K.LiteralKind | K.IdentifierKind | K.ExpressionKind;
       loc?: K.SourceLocationKind | null;
       shorthand?: boolean;
@@ -806,6 +809,7 @@ export interface ArrayPatternBuilder {
   from(
     params: {
       comments?: K.CommentKind[] | null;
+      decorators?: K.DecoratorKind[] | null | undefined;
       elements: (K.PatternKind | K.SpreadElementKind | null)[];
       loc?: K.SourceLocationKind | null;
       optional?: boolean;
@@ -830,6 +834,7 @@ export interface AssignmentPatternBuilder {
   from(
     params: {
       comments?: K.CommentKind[] | null;
+      decorators?: K.DecoratorKind[] | null | undefined;
       left: K.PatternKind;
       loc?: K.SourceLocationKind | null;
       optional?: boolean;
@@ -885,6 +890,7 @@ export interface ClassPropertyBuilder {
       access?: "public" | "private" | "protected" | undefined;
       comments?: K.CommentKind[] | null;
       computed?: boolean;
+      decorators?: K.DecoratorKind[] | null | undefined;
       key: K.LiteralKind | K.IdentifierKind | K.ExpressionKind;
       loc?: K.SourceLocationKind | null;
       static?: boolean;
@@ -1026,6 +1032,7 @@ export interface ImportDeclarationBuilder {
       comments?: K.CommentKind[] | null;
       importKind?: "value" | "type" | "typeof";
       loc?: K.SourceLocationKind | null;
+      phase?: "source" | "defer" | null | undefined;
       source: K.LiteralKind;
       specifiers?: (K.ImportSpecifierKind | K.ImportNamespaceSpecifierKind | K.ImportDefaultSpecifierKind)[];
     }
@@ -1195,6 +1202,7 @@ export interface ImportExpressionBuilder {
       comments?: K.CommentKind[] | null;
       loc?: K.SourceLocationKind | null;
       options?: K.ExpressionKind | null;
+      phase?: "source" | "defer" | null | undefined;
       source: K.ExpressionKind;
     }
   ): namedTypes.ImportExpression;
@@ -1278,6 +1286,7 @@ export interface ClassPrivatePropertyBuilder {
       access?: "public" | "private" | "protected" | undefined;
       comments?: K.CommentKind[] | null;
       computed?: boolean;
+      decorators?: K.DecoratorKind[] | null | undefined;
       key: K.PrivateNameKind;
       loc?: K.SourceLocationKind | null;
       static?: boolean;
@@ -1387,6 +1396,7 @@ export interface JSXIdentifierBuilder {
   from(
     params: {
       comments?: K.CommentKind[] | null;
+      decorators?: K.DecoratorKind[] | null | undefined;
       loc?: K.SourceLocationKind | null;
       name: string;
       optional?: boolean;
@@ -3275,6 +3285,7 @@ export interface TSTypeParameterBuilder {
     params: {
       comments?: K.CommentKind[] | null;
       constraint?: K.TSTypeKind | undefined;
+      decorators?: K.DecoratorKind[] | null | undefined;
       default?: K.TSTypeKind | undefined;
       loc?: K.SourceLocationKind | null;
       name: K.IdentifierKind | string;
@@ -3838,6 +3849,7 @@ export interface TSParameterPropertyBuilder {
     params: {
       accessibility?: "public" | "private" | "protected" | undefined;
       comments?: K.CommentKind[] | null;
+      decorators?: K.DecoratorKind[] | null | undefined;
       loc?: K.SourceLocationKind | null;
       parameter: K.IdentifierKind | K.AssignmentPatternKind;
       readonly?: boolean;

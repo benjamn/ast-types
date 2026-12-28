@@ -65,6 +65,7 @@ export namespace namedTypes {
     type: "Identifier";
     name: string;
     optional?: boolean;
+    decorators?: K.DecoratorKind[] | null | undefined;
     typeAnnotation?: K.TypeAnnotationKind | K.TSTypeAnnotationKind | null;
   }
 
@@ -316,6 +317,7 @@ export namespace namedTypes {
     type: "RestElement";
     argument: K.PatternKind;
     typeAnnotation?: K.TypeAnnotationKind | K.TSTypeAnnotationKind | null;
+    decorators?: K.DecoratorKind[] | null | undefined;
   }
 
   export interface TypeAnnotation extends Omit<Node, "type"> {
@@ -377,6 +379,7 @@ export namespace namedTypes {
 
   export interface ObjectProperty extends Omit<Node, "type"> {
     shorthand?: boolean;
+    decorators?: K.DecoratorKind[] | null | undefined;
     type: "ObjectProperty";
     key: K.LiteralKind | K.IdentifierKind | K.ExpressionKind;
     value: K.ExpressionKind | K.PatternKind;
@@ -402,6 +405,7 @@ export namespace namedTypes {
   export interface ArrayPattern extends Omit<Pattern, "type"> {
     type: "ArrayPattern";
     elements: (K.PatternKind | K.SpreadElementKind | null)[];
+    decorators?: K.DecoratorKind[] | null | undefined;
     typeAnnotation?: K.TypeAnnotationKind | K.TSTypeAnnotationKind | null;
     optional?: boolean;
   }
@@ -415,6 +419,7 @@ export namespace namedTypes {
     type: "AssignmentPattern";
     left: K.PatternKind;
     right: K.ExpressionKind;
+    decorators?: K.DecoratorKind[] | null | undefined;
     typeAnnotation?: K.TypeAnnotationKind | K.TSTypeAnnotationKind | null;
     optional?: boolean;
   }
@@ -438,6 +443,7 @@ export namespace namedTypes {
     type: "ClassProperty";
     key: K.LiteralKind | K.IdentifierKind | K.ExpressionKind;
     computed?: boolean;
+    decorators?: K.DecoratorKind[] | null | undefined;
     value: K.ExpressionKind | null;
     static?: boolean;
     typeAnnotation?: K.TypeAnnotationKind | K.TSTypeAnnotationKind | null;
@@ -509,6 +515,7 @@ export namespace namedTypes {
     specifiers?: (K.ImportSpecifierKind | K.ImportNamespaceSpecifierKind | K.ImportDefaultSpecifierKind)[];
     source: K.LiteralKind;
     importKind?: "value" | "type" | "typeof";
+    phase?: "source" | "defer" | null | undefined;
     attributes?: K.ImportAttributeKind[] | undefined;
     assertions?: K.ImportAttributeKind[] | undefined;
   }
@@ -590,6 +597,7 @@ export namespace namedTypes {
     type: "ImportExpression";
     source: K.ExpressionKind;
     options?: K.ExpressionKind | null;
+    phase?: "source" | "defer" | null | undefined;
   }
 
   export interface ChainExpression extends Omit<Expression, "type"> {
@@ -1776,6 +1784,7 @@ export namespace namedTypes {
     accessibility?: "public" | "private" | "protected" | undefined;
     readonly?: boolean;
     parameter: K.IdentifierKind | K.AssignmentPatternKind;
+    decorators?: K.DecoratorKind[] | null | undefined;
   }
 
   export type ASTNode = File | Program | Identifier | BlockStatement | EmptyStatement | ExpressionStatement | IfStatement | LabeledStatement | BreakStatement | ContinueStatement | WithStatement | SwitchStatement | SwitchCase | ReturnStatement | ThrowStatement | TryStatement | CatchClause | WhileStatement | DoWhileStatement | ForStatement | VariableDeclaration | ForInStatement | DebuggerStatement | FunctionDeclaration | FunctionExpression | VariableDeclarator | ThisExpression | ArrayExpression | ObjectExpression | Property | Literal | SequenceExpression | UnaryExpression | BinaryExpression | AssignmentExpression | MemberExpression | UpdateExpression | LogicalExpression | ConditionalExpression | NewExpression | CallExpression | RestElement | TypeAnnotation | TSTypeAnnotation | SpreadElementPattern | ArrowFunctionExpression | ForOfStatement | YieldExpression | GeneratorExpression | ComprehensionBlock | ComprehensionExpression | ObjectProperty | PropertyPattern | ObjectPattern | ArrayPattern | SpreadElement | AssignmentPattern | MethodDefinition | ClassPropertyDefinition | ClassProperty | StaticBlock | ClassBody | ClassDeclaration | ClassExpression | Super | ImportSpecifier | ImportDefaultSpecifier | ImportNamespaceSpecifier | ImportDeclaration | ExportNamedDeclaration | ExportSpecifier | ExportDefaultDeclaration | ExportAllDeclaration | TaggedTemplateExpression | TemplateLiteral | TemplateElement | MetaProperty | AwaitExpression | SpreadProperty | SpreadPropertyPattern | ImportExpression | ChainExpression | OptionalCallExpression | OptionalMemberExpression | Decorator | PrivateName | ClassPrivateProperty | ImportAttribute | RecordExpression | ObjectMethod | TupleExpression | ModuleExpression | JSXAttribute | JSXIdentifier | JSXNamespacedName | JSXExpressionContainer | JSXElement | JSXFragment | JSXMemberExpression | JSXSpreadAttribute | JSXEmptyExpression | JSXText | JSXSpreadChild | JSXOpeningElement | JSXClosingElement | TypeParameterInstantiation | TSTypeParameterInstantiation | JSXOpeningFragment | JSXClosingFragment | TypeParameterDeclaration | TSTypeParameterDeclaration | ClassImplements | TSExpressionWithTypeArguments | TSClassImplements | AnyTypeAnnotation | EmptyTypeAnnotation | MixedTypeAnnotation | VoidTypeAnnotation | SymbolTypeAnnotation | NumberTypeAnnotation | BigIntTypeAnnotation | NumberLiteralTypeAnnotation | NumericLiteralTypeAnnotation | BigIntLiteralTypeAnnotation | StringTypeAnnotation | StringLiteralTypeAnnotation | BooleanTypeAnnotation | BooleanLiteralTypeAnnotation | NullableTypeAnnotation | NullLiteralTypeAnnotation | NullTypeAnnotation | ThisTypeAnnotation | ExistsTypeAnnotation | ExistentialTypeParam | FunctionTypeAnnotation | FunctionTypeParam | ArrayTypeAnnotation | ObjectTypeAnnotation | ObjectTypeProperty | ObjectTypeSpreadProperty | ObjectTypeIndexer | ObjectTypeCallProperty | ObjectTypeInternalSlot | Variance | QualifiedTypeIdentifier | GenericTypeAnnotation | MemberTypeAnnotation | IndexedAccessType | OptionalIndexedAccessType | UnionTypeAnnotation | IntersectionTypeAnnotation | TypeofTypeAnnotation | TypeParameter | InterfaceTypeAnnotation | InterfaceExtends | InterfaceDeclaration | DeclareInterface | TypeAlias | DeclareTypeAlias | OpaqueType | DeclareOpaqueType | TypeCastExpression | TupleTypeAnnotation | DeclareVariable | DeclareFunction | DeclareClass | DeclareModule | DeclareModuleExports | DeclareExportDeclaration | ExportBatchSpecifier | DeclareExportAllDeclaration | InferredPredicate | DeclaredPredicate | EnumDeclaration | EnumBooleanBody | EnumNumberBody | EnumStringBody | EnumSymbolBody | EnumBooleanMember | EnumNumberMember | EnumStringMember | EnumDefaultedMember | ExportDeclaration | Block | Line | Noop | DoExpression | BindExpression | ParenthesizedExpression | ExportNamespaceSpecifier | ExportDefaultSpecifier | CommentBlock | CommentLine | Directive | DirectiveLiteral | InterpreterDirective | StringLiteral | NumericLiteral | BigIntLiteral | DecimalLiteral | NullLiteral | BooleanLiteral | RegExpLiteral | ClassMethod | ClassPrivateMethod | ClassAccessorProperty | RestProperty | ForAwaitStatement | Import | V8IntrinsicIdentifier | TopicReference | TSQualifiedName | TSTypeReference | TSAsExpression | TSTypeCastExpression | TSSatisfiesExpression | TSNonNullExpression | TSAnyKeyword | TSBigIntKeyword | TSBooleanKeyword | TSNeverKeyword | TSNullKeyword | TSNumberKeyword | TSObjectKeyword | TSStringKeyword | TSSymbolKeyword | TSUndefinedKeyword | TSUnknownKeyword | TSVoidKeyword | TSIntrinsicKeyword | TSThisType | TSArrayType | TSLiteralType | TSTemplateLiteralType | TSUnionType | TSIntersectionType | TSConditionalType | TSInferType | TSTypeParameter | TSParenthesizedType | TSFunctionType | TSConstructorType | TSDeclareFunction | TSDeclareMethod | TSMappedType | TSTupleType | TSNamedTupleMember | TSRestType | TSOptionalType | TSIndexedAccessType | TSTypeOperator | TSIndexSignature | TSPropertySignature | TSMethodSignature | TSTypePredicate | TSCallSignatureDeclaration | TSConstructSignatureDeclaration | TSEnumMember | TSTypeQuery | TSImportType | TSTypeLiteral | TSTypeAssertion | TSInstantiationExpression | TSEnumDeclaration | TSEnumBody | TSTypeAliasDeclaration | TSModuleBlock | TSModuleDeclaration | TSImportEqualsDeclaration | TSExternalModuleReference | TSExportAssignment | TSNamespaceExportDeclaration | TSInterfaceBody | TSInterfaceHeritage | TSInterfaceDeclaration | TSParameterProperty;

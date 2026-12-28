@@ -2912,3 +2912,88 @@ describe("class implements clauses", function () {
     n.ClassDeclaration.assert(node, true);
   });
 });
+
+describe("decorators", function () {
+  const parseDecorated = (code: string) => babelParse(code, {
+    sourceType: "module",
+    plugins: ["typescript", "decorators-legacy"],
+  });
+
+  function visitedDecorators(ast: any): string[] {
+    const names: string[] = [];
+    visit(ast, {
+      visitDecorator(path) {
+        names.push((path.node.expression as n.Identifier).name);
+        this.traverse(path);
+      }
+    });
+    return names.sort();
+  }
+
+  it("are visited on class and object properties", function () {
+    const ast = parseDecorated("class A { @a x = 1; @b #y; @c static z } ({ @d w: 1 })");
+    assert.deepStrictEqual(visitedDecorators(ast), ["a", "b", "c", "d"]);
+    n.File.assert(ast, true);
+  });
+
+  it("are visited on parameters", function () {
+    const ast = parseDecorated([
+      "class A {",
+      "  constructor(@a private v, @b public w = 1) {}",
+      "  method(@c x, @d y = 1, @e { z }) {}",
+      "}",
+    ].join("\n"));
+    assert.deepStrictEqual(visitedDecorators(ast), ["a", "b", "c", "d", "e"]);
+    n.File.assert(ast, true);
+  });
+
+  it("are visited on array patterns and rest parameters", function () {
+    const decorators = [b.decorator(b.identifier("a"))];
+    assert.deepStrictEqual(
+      visitedDecorators(b.arrayPattern.from({ elements: [], decorators })), ["a"]);
+    // Babel does not parse decorators here, but other parsers do.
+    assert.deepStrictEqual(
+      visitedDecorators(b.restElement.from({ argument: b.identifier("args"), decorators })), ["a"]);
+  });
+
+  it("are kept by builders, and left undefined when absent", function () {
+    const decorators = [b.decorator(b.identifier("a"))];
+    const key = b.identifier("x");
+    assert.strictEqual(key.decorators, void 0);
+    assert.strictEqual(b.classProperty(key, null).decorators, void 0);
+    assert.strictEqual(b.identifier.from({ name: "x", decorators }).decorators, decorators);
+    assert.strictEqual(
+      b.classProperty.from({ key, value: null, decorators }).decorators, decorators);
+    assert.strictEqual(
+      b.tsParameterProperty.from({ parameter: key, decorators }).decorators, decorators);
+    assert.throws(() => b.identifier.from({ name: "x", decorators: [key] as $InvalidType }));
+  });
+});
+
+describe("import phases", function () {
+  it("are kept by builders, and left undefined when absent", function () {
+    const source = b.stringLiteral("x");
+    assert.strictEqual(b.importExpression.from({ source, phase: "source" }).phase, "source");
+    assert.strictEqual(b.importDeclaration.from({ source, phase: "defer" }).phase, "defer");
+    assert.strictEqual(b.importExpression(source).phase, void 0);
+    assert.strictEqual(b.importDeclaration([], source).phase, void 0);
+    assert.throws(() => b.importExpression.from({ source, phase: "other" as $InvalidType }));
+  });
+
+  it("are valid in Babel's output", function () {
+    [
+      ["sourcePhaseImports", 'import source x from "a"; import.source("a"); import y from "b";'],
+      ["deferredImportEvaluation", 'import defer * as x from "a"; import.defer("a");'],
+    ].forEach(([plugin, code]) => {
+      const ast = babelParse(code, {
+        sourceType: "module",
+        createImportExpressions: true,
+        plugins: [plugin as any],
+      });
+      n.File.assert(ast, true);
+      const [declaration]: any[] = ast.program.body;
+      declaration.phase = "other";
+      assert.strictEqual(n.File.check(ast, true), false);
+    });
+  });
+});

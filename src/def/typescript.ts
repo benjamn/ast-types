@@ -560,7 +560,10 @@ export default function (fork: Fork) {
            defaults["undefined"])
     .field("readonly", Boolean, defaults["false"])
     .field("parameter", or(def("Identifier"),
-                           def("AssignmentPattern")));
+                           def("AssignmentPattern")))
+    .field("decorators",
+           or([def("Decorator")], null, void 0),
+           defaults["undefined"]);
 
   def("ClassProperty")
     .field("access", // Not "accessibility"?
