@@ -44,6 +44,31 @@ export default function (fork: Fork) {
              defaults["null"]);
   });
 
+  // Properties and parameters. (ObjectPattern has its own definition in
+  // ./babel-core.ts.) These are left undefined when absent, because
+  // some of them, like Identifier, are among the most common nodes.
+  ["ClassProperty",
+   "ObjectProperty",
+   "Identifier",
+   "AssignmentPattern",
+   "ArrayPattern",
+   "RestElement",
+  ].forEach(typeName => {
+    def(typeName)
+      .field("decorators",
+             or([def("Decorator")], null, void 0),
+             defaults["undefined"]);
+  });
+
+  // https://github.com/tc39/proposal-source-phase-imports
+  // https://github.com/tc39/proposal-defer-import-eval
+  ["ImportDeclaration",
+   "ImportExpression",
+  ].forEach(typeName => {
+    def(typeName)
+      .field("phase", or("source", "defer", null, void 0), defaults["undefined"]);
+  });
+
   // Explicit resource management: using x = ..., await using y = ...
   def("VariableDeclaration")
     .field("kind", or("var", "let", "const", "using", "await using"));
