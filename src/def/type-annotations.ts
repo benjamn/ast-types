@@ -26,6 +26,21 @@ export default function (fork: Fork) {
     null
   );
 
+  // Babel 8 uses typeArguments for TypeScript as well as Flow. The same field
+  // of JSXOpeningElement is defined in ./jsx.ts, so that forks without JSX do
+  // not define that type, and OptionalCallExpression inherits it.
+  ["CallExpression",
+   "NewExpression",
+   "TaggedTemplateExpression",
+  ].forEach(typeName => {
+    def(typeName)
+      .field("typeArguments", or(
+        def("TypeParameterInstantiation"),
+        def("TSTypeParameterInstantiation"),
+        null
+      ), defaults["null"]);
+  });
+
   def("Identifier")
     .field("typeAnnotation", TypeAnnotation, defaults["null"]);
 
@@ -58,10 +73,19 @@ export default function (fork: Fork) {
                 def("TSTypeParameterInstantiation"),
                 null),
              defaults["null"])
+      // Babel 8 renames superTypeParameters to superTypeArguments.
+      .field("superTypeArguments",
+             or(def("TypeParameterInstantiation"),
+                def("TSTypeParameterInstantiation"),
+                null),
+             defaults["null"])
       .field("implements",
              or([def("ClassImplements")],
-                [def("TSExpressionWithTypeArguments")]),
-             defaults.emptyArray);
+                [def("TSExpressionWithTypeArguments")],
+                [def("TSClassImplements")],
+                void 0),
+             // Not an empty array, which Babel prints as `implements {}`.
+             defaults["undefined"]);
   });
 };
 

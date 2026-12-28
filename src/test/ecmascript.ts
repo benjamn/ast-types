@@ -2810,3 +2810,105 @@ describe("exportKind", function () {
     n.Literal.assert(stringNamed.specifiers[0].exported);
   });
 });
+
+describe("import attributes", function () {
+  const attribute = () => b.importAttribute(b.identifier("type"), b.stringLiteral("json"));
+
+  it("visits the attributes of import and export declarations", function () {
+    [
+      'import x from "./x.json" with { type: "json" };',
+      'export { x } from "./x.json" with { type: "json" };',
+      'export * from "./x.json" with { type: "json" };',
+    ].forEach(code => {
+      const ast = babelParse(code, { sourceType: "module" });
+      let count = 0;
+      visit(ast, {
+        visitImportAttribute(path) {
+          count += 1;
+          n.Identifier.assert(path.node.key);
+          n.StringLiteral.assert(path.node.value);
+          this.traverse(path);
+        }
+      });
+      assert.strictEqual(count, 1, code);
+      n.File.assert(ast, true);
+    });
+  });
+
+  it("does not add the obsolete assertions field", function () {
+    // Its presence makes Babel 7 print `assert` instead of `with`.
+    const ast = babelParse('import x from "./x.json" with { type: "json" };', { sourceType: "module" });
+    visit(ast, {
+      visitImportDeclaration(path) {
+        this.traverse(path);
+        assert.strictEqual(path.node.assertions, void 0);
+        assert.strictEqual(path.node.attributes!.length, 1);
+      }
+    });
+    const source = b.stringLiteral("./x.json");
+    assert.strictEqual(b.importDeclaration([], source).assertions, void 0);
+    n.ImportDeclaration.assert(
+      b.importDeclaration.from({ source, assertions: [attribute()] }), true);
+  });
+
+  it("does not add attributes to declarations with legacy assertions", function () {
+    // Babel prints attributes in preference to assertions, even if empty.
+    [
+      'import x from "./x.json" assert { type: "json" };',
+      'export { default as x } from "./x.json" assert { type: "json" };',
+      'export * from "./x.json" assert { type: "json" };',
+    ].forEach(code => {
+      const ast = babelParse(code, { sourceType: "module", plugins: ["importAssertions"] });
+      visit(ast, {});
+      const node: any = ast.program.body[0];
+      assert.strictEqual(node.attributes, void 0, code);
+      assert.strictEqual(node.assertions.length, 1, code);
+      n.File.assert(ast, true);
+    });
+  });
+
+  it("builds and checks the attributes of declarations", function () {
+    const source = b.stringLiteral("./x.json");
+    const node = b.importDeclaration.from({ specifiers: [], source, attributes: [attribute()] });
+    assert.strictEqual(node.attributes!.length, 1);
+    n.ImportDeclaration.assert(node, true);
+    n.ExportAllDeclaration.assert(
+      b.exportAllDeclaration.from({ source, attributes: [attribute()] }), true);
+    n.ExportNamedDeclaration.assert(
+      b.exportNamedDeclaration.from({ declaration: null, source, attributes: [attribute()] }), true);
+    assert.strictEqual(n.ImportDeclaration.check({ ...node, attributes: [source] }, true), false);
+  });
+});
+
+describe("class implements clauses", function () {
+  it("are not added to classes without one", function () {
+    // Babel prints an empty array as `class C implements {}`.
+    const ast = babelParse("class C {}; (class {})");
+    let count = 0;
+    visit(ast, {
+      visitClassDeclaration(path) {
+        this.traverse(path);
+        count += 1;
+        assert.strictEqual(path.node.implements, void 0);
+      },
+      visitClassExpression(path) {
+        this.traverse(path);
+        count += 1;
+        assert.strictEqual(path.node.implements, void 0);
+      }
+    });
+    assert.strictEqual(count, 2);
+    n.File.assert(ast, true);
+
+    assert.strictEqual(b.classDeclaration(b.identifier("C"), b.classBody([])).implements, void 0);
+    assert.strictEqual(b.classExpression(null, b.classBody([])).implements, void 0);
+  });
+
+  it("may still be empty", function () {
+    const node = b.classDeclaration.from({
+      id: b.identifier("C"), body: b.classBody([]), implements: [],
+    });
+    assert.deepStrictEqual(node.implements, []);
+    n.ClassDeclaration.assert(node, true);
+  });
+});

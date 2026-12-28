@@ -430,10 +430,15 @@ export default function scopePlugin(fork: Fork) {
     var parameter = parameterPath.value;
     FlowOrTSTypeParameterType.assert(parameter);
 
-    if (hasOwn.call(types, parameter.name)) {
-      types[parameter.name].push(parameterPath);
+    // Babel 8 represents the name of a TSTypeParameter as an Identifier.
+    const name = namedTypes.Identifier.check(parameter.name)
+      ? parameter.name.name
+      : parameter.name;
+
+    if (hasOwn.call(types, name)) {
+      types[name].push(parameterPath);
     } else {
-      types[parameter.name] = [parameterPath];
+      types[name] = [parameterPath];
     }
   }
 

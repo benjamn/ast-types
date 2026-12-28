@@ -3,6 +3,56 @@
 Notable changes to `ast-types`, newest first. Entries under **Unreleased**
 describe what is on `master` but not yet published to npm.
 
+## Unreleased
+
+### Babel 8 support
+
+ASTs from `@babel/parser` 8 now validate and traverse as well as those from
+Babel 7, which remain fully supported. Neither version is a dependency.
+
+- New node types: `TSTemplateLiteralType`, `TSEnumBody`,
+  `TSClassImplements` and `TSInterfaceHeritage`.
+- Renamed fields, accepted alongside the Babel 7 names: `params` and
+  `returnType` on TypeScript function and signature types, `typeArguments`,
+  `superTypeArguments` on classes, `TSImportType.source`,
+  `TSEnumDeclaration.body`, and `TSMappedType.key` and `constraint`.
+- `BigIntLiteral.value` and `extra.rawValue` may be native BigInts.
+- `typeof this` types may contain a `ThisExpression`.
+- `scope.lookupType` finds TypeScript type parameters whose `name` is an
+  `Identifier`.
+- `TSMappedType.nameType` (`as` clauses) is now visited, for both versions.
+- `ImportExpression.options` (import attributes, as in
+  `import("./m", { with: { type: "json" } })`) is now visited. Babel 8
+  creates `ImportExpression` nodes by default.
+
+### Type changes to be aware of
+
+The generated `parameters`, `members`, `argument` and `typeParameter`
+properties are now optional on the types where Babel 8 uses `params`,
+`body`, `source`, or `key` and `constraint` instead, so TypeScript code
+reading them must handle their absence. Positional builders keep their
+arguments and still produce the Babel 7 shapes; use `.from` to build the
+Babel 8 shapes.
+
+### Visiting order
+
+The `typeArguments` of Flow calls, as in `f<T>(x)`, are now visited before the
+callee and arguments instead of after them. The same goes for `new` and
+optional calls. This matches the existing order for TypeScript ASTs from
+Babel 7.
+
+### Bug fixes
+
+- The `attributes` of `import` and `export` declarations, as in
+  `import x from "./x.json" with { type: "json" }`, are now visited.
+- Visiting or building a class no longer gives it an empty `implements`
+  array, which `@babel/generator` prints as `class C implements {}`. The
+  property is now `undefined` when a class has no `implements` clause.
+- Likewise, `import` and `export` declarations no longer gain an empty
+  `assertions` array, which made `@babel/generator` 7 print import attributes
+  with the obsolete `assert` keyword instead of `with`. The property is
+  now `undefined` when absent.
+
 ## v0.16.4 (2026-12-28)
 
 ### Bug fixes

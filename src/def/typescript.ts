@@ -46,6 +46,9 @@ export default function (fork: Fork) {
   def("TSHasOptionalTypeParameterInstantiation")
     .field("typeParameters",
            or(def("TSTypeParameterInstantiation"), null),
+           defaults["null"])
+    .field("typeArguments",
+           or(def("TSTypeParameterInstantiation"), null),
            defaults["null"]);
 
   // An abstract (non-buildable) base type that provide a commonly-needed
@@ -65,7 +68,8 @@ export default function (fork: Fork) {
   def("TSQualifiedName")
     .bases("Node")
     .build("left", "right")
-    .field("left", TSEntityName)
+    // Babel 8 represents the this in typeof this.x as a ThisExpression.
+    .field("left", or(TSEntityName, def("ThisExpression")))
     .field("right", TSEntityName);
 
   def("TSAsExpression")
@@ -133,14 +137,17 @@ export default function (fork: Fork) {
     ));
 
   def("TemplateLiteral")
-    // The TemplateLiteral type appears to be reused for TypeScript template
-    // literal types (instead of introducing a new TSTemplateLiteralType type),
-    // so we allow the templateLiteral.expressions array to be either all
-    // expressions or all TypeScript types.
+    // Babel 7 reuses TemplateLiteral for TypeScript template literal types.
     .field("expressions", or(
       [def("Expression")],
       [def("TSType")],
     ));
+
+  def("TSTemplateLiteralType")
+    .bases("TSType")
+    .build("quasis", "types")
+    .field("quasis", [def("TemplateElement")])
+    .field("types", [def("TSType")]);
 
   ["TSUnionType",
    "TSIntersectionType",
@@ -176,6 +183,16 @@ export default function (fork: Fork) {
     def("ObjectPattern")
   )];
 
+  // Require one spelling, without aliasing a child into both fields: visitors
+  // must traverse and replace the actual Babel 7 or Babel 8 property once.
+  // Register the modern field first so .from populates it before this default.
+  // Returning null when both are missing preserves validation of required fields.
+  function legacyFieldDefault(modernField: string) {
+    return function (this: { [field: string]: any }) {
+      return this[modernField] === void 0 ? null : void 0;
+    };
+  }
+
   ["TSFunctionType",
    "TSConstructorType",
   ].forEach(typeName => {
@@ -184,7 +201,8 @@ export default function (fork: Fork) {
              "TSHasOptionalTypeParameters",
              "TSHasOptionalTypeAnnotation")
       .build("parameters")
-      .field("parameters", ParametersType);
+      .field("params", or(ParametersType, void 0), defaults["undefined"])
+      .field("parameters", or(ParametersType, void 0), legacyFieldDefault("params"));
   });
 
   def("TSDeclareFunction")
@@ -244,7 +262,15 @@ export default function (fork: Fork) {
     .bases("TSType")
     .build("typeParameter", "typeAnnotation")
     .field("readonly", or(Boolean, "+", "-"), defaults["false"])
-    .field("typeParameter", def("TSTypeParameter"))
+    // Babel 8 replaces typeParameter with key and constraint, which must
+    // appear together.
+    .field("key", or(def("Identifier"), void 0), defaults["undefined"])
+    .field("constraint", or(def("TSType"), void 0),
+           function (this: { [field: string]: any }) {
+             return this.key === void 0 ? void 0 : null;
+           })
+    .field("typeParameter", or(def("TSTypeParameter"), void 0), legacyFieldDefault("key"))
+    .field("nameType", or(def("TSType"), null), defaults["null"])
     .field("optional", or(Boolean, "+", "-"), defaults["false"])
     .field("typeAnnotation",
            or(def("TSType"), null),
@@ -319,7 +345,8 @@ export default function (fork: Fork) {
     .field("key", def("Expression"))
     .field("computed", Boolean, defaults["false"])
     .field("optional", Boolean, defaults["false"])
-    .field("parameters", ParametersType);
+    .field("params", or(ParametersType, void 0), defaults["undefined"])
+    .field("parameters", or(ParametersType, void 0), legacyFieldDefault("params"));
 
   def("TSTypePredicate")
     .bases("TSTypeAnnotation", "TSType")
@@ -339,7 +366,18 @@ export default function (fork: Fork) {
              "TSHasOptionalTypeParameters",
              "TSHasOptionalTypeAnnotation")
       .build("parameters", "typeAnnotation")
-      .field("parameters", ParametersType);
+      .field("params", or(ParametersType, void 0), defaults["undefined"])
+      .field("parameters", or(ParametersType, void 0), legacyFieldDefault("params"));
+  });
+
+  ["TSFunctionType",
+   "TSConstructorType",
+   "TSMethodSignature",
+   "TSCallSignatureDeclaration",
+   "TSConstructSignatureDeclaration",
+  ].forEach(typeName => {
+    def(typeName)
+      .field("returnType", or(def("TSTypeAnnotation"), null), defaults["null"]);
   });
 
   def("TSEnumMember")
@@ -355,7 +393,12 @@ export default function (fork: Fork) {
   def("TSTypeQuery")
     .bases("TSType", "TSHasOptionalTypeParameterInstantiation")
     .build("exprName")
-    .field("exprName", or(TSEntityName, def("TSImportType")));
+    .field("exprName", or(
+      TSEntityName,
+      def("TSImportType"),
+      // Babel 8 represents typeof this with a ThisExpression.
+      def("ThisExpression"),
+    ));
 
   // Inferred from Babylon's tsParseTypeMember method.
   var TSTypeMember = or(
@@ -408,10 +451,16 @@ export default function (fork: Fork) {
     .field("id", def("Identifier"))
     .field("const", Boolean, defaults["false"])
     .field("declare", Boolean, defaults["false"])
-    .field("members", [def("TSEnumMember")])
+    .field("body", or(def("TSEnumBody"), void 0), defaults["undefined"])
+    .field("members", or([def("TSEnumMember")], void 0), legacyFieldDefault("body"))
     .field("initializer",
            or(def("Expression"), null),
            defaults["null"]);
+
+  def("TSEnumBody")
+    .bases("Node")
+    .build("members")
+    .field("members", [def("TSEnumMember")]);
 
   def("TSTypeAliasDeclaration")
     .bases("Declaration", "TSHasOptionalTypeParameters")
@@ -440,7 +489,8 @@ export default function (fork: Fork) {
   def("TSImportType")
     .bases("TSType", "TSHasOptionalTypeParameterInstantiation")
     .build("argument", "qualifier", "typeParameters")
-    .field("argument", StringLiteral)
+    .field("source", or(StringLiteral, void 0), defaults["undefined"])
+    .field("argument", or(StringLiteral, void 0), legacyFieldDefault("source"))
     .field("qualifier", or(TSEntityName, void 0), defaults["undefined"])
     // Import attributes, e.g. import("./m", { with: { type: "json" } }).
     .field("options", or(def("Expression"), null), defaults["null"]);
@@ -479,13 +529,26 @@ export default function (fork: Fork) {
     .build("expression", "typeParameters")
     .field("expression", TSEntityName);
 
+  // Babel 8 replaces TSExpressionWithTypeArguments with these two types,
+  // depending on whether the clause belongs to a class or an interface.
+  ["TSClassImplements",
+   "TSInterfaceHeritage",
+  ].forEach(typeName => {
+    def(typeName)
+      .bases("Node", "TSHasOptionalTypeParameterInstantiation")
+      .build("expression", "typeArguments")
+      .field("expression", def("Expression"));
+  });
+
   def("TSInterfaceDeclaration")
     .bases("Declaration", "TSHasOptionalTypeParameters")
     .build("id", "body")
     .field("id", TSEntityName)
     .field("declare", Boolean, defaults["false"])
     .field("extends",
-           or([def("TSExpressionWithTypeArguments")], null),
+           or([def("TSExpressionWithTypeArguments")],
+              [def("TSInterfaceHeritage")],
+              null),
            defaults["null"])
     .field("body", def("TSInterfaceBody"));
 

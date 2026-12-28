@@ -104,6 +104,12 @@ export default function (fork: Fork) {
            or(def("TypeParameterInstantiation"),
               def("TSTypeParameterInstantiation"),
               null),
+           defaults["null"])
+    // Babel 8 renames typeParameters to typeArguments.
+    .field("typeArguments",
+           or(def("TypeParameterInstantiation"),
+              def("TSTypeParameterInstantiation"),
+              null),
            defaults["null"]);
 
   def("JSXClosingElement")
