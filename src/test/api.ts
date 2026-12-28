@@ -45,3 +45,18 @@ describe("types.namedTypes", function () {
     assert.strictEqual(typeof types.namedTypes.IfStatement, "object");
   });
 });
+
+describe("builders", function () {
+  it("should build TSTypeOperator with its required type annotation", function () {
+    const typeAnnotation = builders.tsTypeReference(builders.identifier("T"));
+    const node = builders.tsTypeOperator("keyof", typeAnnotation);
+
+    assert.strictEqual(node.operator, "keyof");
+    assert.strictEqual(node.typeAnnotation, typeAnnotation);
+    namedTypes.TSTypeOperator.assert(node, true);
+    assert.deepStrictEqual(node, builders.tsTypeOperator.from({
+      operator: "keyof",
+      typeAnnotation,
+    }));
+  });
+});
