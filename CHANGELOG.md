@@ -8,10 +8,9 @@ describe what is on `master` but not yet published to npm.
 ### Bug fixes
 
 - Scope lookup no longer throws inside a `catch` clause without a
-  parameter (`try {} catch {}`). Declarations in its body still belong to
-  the enclosing scope.
-- Declarations in the body of a `catch` clause with a destructured parameter
-  are no longer missing from the enclosing scope.
+  parameter (`try {} catch {}`).
+- Declarations in the body of a `catch` clause without a parameter, or with
+  a destructured one, are no longer missing from the enclosing scope.
 - `builders.regExpLiteral` now sets `extra.raw` to the source of the
   regular expression instead of `/undefined/`.
 - `builders.tsTypeOperator` now takes its required `typeAnnotation` as a
