@@ -82,8 +82,10 @@ export default function (fork: Fork) {
       .field("implements",
              or([def("ClassImplements")],
                 [def("TSExpressionWithTypeArguments")],
-                [def("TSClassImplements")]),
-             defaults.emptyArray);
+                [def("TSClassImplements")],
+                void 0),
+             // Not an empty array, which Babel prints as `implements {}`.
+             defaults["undefined"]);
   });
 };
 

@@ -931,7 +931,7 @@ export interface ClassDeclarationBuilder {
       comments?: K.CommentKind[] | null;
       decorators?: K.DecoratorKind[] | null;
       id: K.IdentifierKind | null;
-      implements?: K.ClassImplementsKind[] | K.TSExpressionWithTypeArgumentsKind[] | K.TSClassImplementsKind[];
+      implements?: K.ClassImplementsKind[] | K.TSExpressionWithTypeArgumentsKind[] | K.TSClassImplementsKind[] | undefined;
       loc?: K.SourceLocationKind | null;
       superClass?: K.ExpressionKind | null;
       superTypeArguments?: K.TypeParameterInstantiationKind | K.TSTypeParameterInstantiationKind | null;
@@ -953,7 +953,7 @@ export interface ClassExpressionBuilder {
       comments?: K.CommentKind[] | null;
       decorators?: K.DecoratorKind[] | null;
       id?: K.IdentifierKind | null;
-      implements?: K.ClassImplementsKind[] | K.TSExpressionWithTypeArgumentsKind[] | K.TSClassImplementsKind[];
+      implements?: K.ClassImplementsKind[] | K.TSExpressionWithTypeArgumentsKind[] | K.TSClassImplementsKind[] | undefined;
       loc?: K.SourceLocationKind | null;
       superClass?: K.ExpressionKind | null;
       superTypeArguments?: K.TypeParameterInstantiationKind | K.TSTypeParameterInstantiationKind | null;
@@ -1021,7 +1021,8 @@ export interface ImportDeclarationBuilder {
   ): namedTypes.ImportDeclaration;
   from(
     params: {
-      assertions?: K.ImportAttributeKind[];
+      assertions?: K.ImportAttributeKind[] | undefined;
+      attributes?: K.ImportAttributeKind[];
       comments?: K.CommentKind[] | null;
       importKind?: "value" | "type" | "typeof";
       loc?: K.SourceLocationKind | null;
@@ -1039,7 +1040,8 @@ export interface ExportNamedDeclarationBuilder {
   ): namedTypes.ExportNamedDeclaration;
   from(
     params: {
-      assertions?: K.ImportAttributeKind[];
+      assertions?: K.ImportAttributeKind[] | undefined;
+      attributes?: K.ImportAttributeKind[];
       comments?: K.CommentKind[] | null;
       declaration?: K.DeclarationKind | null;
       exportKind?: "value" | "type";
@@ -1079,7 +1081,8 @@ export interface ExportAllDeclarationBuilder {
   (source: K.LiteralKind, exported?: K.IdentifierKind | null | undefined): namedTypes.ExportAllDeclaration;
   from(
     params: {
-      assertions?: K.ImportAttributeKind[];
+      assertions?: K.ImportAttributeKind[] | undefined;
+      attributes?: K.ImportAttributeKind[];
       comments?: K.CommentKind[] | null;
       exportKind?: "value" | "type";
       exported?: K.IdentifierKind | null | undefined;

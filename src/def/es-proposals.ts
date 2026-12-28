@@ -60,7 +60,7 @@ export default function (fork: Fork) {
     .field("key", def("PrivateName"))
     .field("value", or(def("Expression"), null), defaults["null"]);
 
-  // https://github.com/tc39/proposal-import-assertions
+  // https://github.com/tc39/proposal-import-attributes
   def("ImportAttribute")
     .bases("Node")
     .build("key", "value")
@@ -71,11 +71,12 @@ export default function (fork: Fork) {
     "ExportAllDeclaration",
     "ExportNamedDeclaration",
   ].forEach(decl => {
-    def(decl).field(
-      "assertions",
-      [def("ImportAttribute")],
-      defaults.emptyArray,
-    );
+    def(decl)
+      .field("attributes", [def("ImportAttribute")], defaults.emptyArray)
+      // The original name of the field, still used by older parsers. It does
+      // not default to an empty array, because its presence makes Babel 7 print
+      // the attributes with the obsolete `assert` keyword instead of `with`.
+      .field("assertions", or([def("ImportAttribute")], void 0), defaults["undefined"]);
   });
 
   // https://github.com/tc39/proposal-record-tuple

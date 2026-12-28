@@ -464,7 +464,7 @@ export namespace namedTypes {
     typeParameters?: K.TypeParameterDeclarationKind | K.TSTypeParameterDeclarationKind | null;
     superTypeParameters?: K.TypeParameterInstantiationKind | K.TSTypeParameterInstantiationKind | null;
     superTypeArguments?: K.TypeParameterInstantiationKind | K.TSTypeParameterInstantiationKind | null;
-    implements?: K.ClassImplementsKind[] | K.TSExpressionWithTypeArgumentsKind[] | K.TSClassImplementsKind[];
+    implements?: K.ClassImplementsKind[] | K.TSExpressionWithTypeArgumentsKind[] | K.TSClassImplementsKind[] | undefined;
   }
 
   export interface ClassExpression extends Omit<Expression, "type"> {
@@ -476,7 +476,7 @@ export namespace namedTypes {
     typeParameters?: K.TypeParameterDeclarationKind | K.TSTypeParameterDeclarationKind | null;
     superTypeParameters?: K.TypeParameterInstantiationKind | K.TSTypeParameterInstantiationKind | null;
     superTypeArguments?: K.TypeParameterInstantiationKind | K.TSTypeParameterInstantiationKind | null;
-    implements?: K.ClassImplementsKind[] | K.TSExpressionWithTypeArgumentsKind[] | K.TSClassImplementsKind[];
+    implements?: K.ClassImplementsKind[] | K.TSExpressionWithTypeArgumentsKind[] | K.TSClassImplementsKind[] | undefined;
   }
 
   export interface Super extends Omit<Expression, "type"> {
@@ -509,7 +509,8 @@ export namespace namedTypes {
     specifiers?: (K.ImportSpecifierKind | K.ImportNamespaceSpecifierKind | K.ImportDefaultSpecifierKind)[];
     source: K.LiteralKind;
     importKind?: "value" | "type" | "typeof";
-    assertions?: K.ImportAttributeKind[];
+    attributes?: K.ImportAttributeKind[];
+    assertions?: K.ImportAttributeKind[] | undefined;
   }
 
   export interface ExportNamedDeclaration extends Omit<Declaration, "type"> {
@@ -518,7 +519,8 @@ export namespace namedTypes {
     specifiers?: (K.ExportSpecifierKind | K.ExportBatchSpecifierKind | K.ExportNamespaceSpecifierKind | K.ExportDefaultSpecifierKind)[];
     source?: K.LiteralKind | null;
     exportKind?: "value" | "type";
-    assertions?: K.ImportAttributeKind[];
+    attributes?: K.ImportAttributeKind[];
+    assertions?: K.ImportAttributeKind[] | undefined;
   }
 
   export interface ExportSpecifier extends Omit<ModuleSpecifier, "type"> {
@@ -536,7 +538,8 @@ export namespace namedTypes {
     source: K.LiteralKind;
     exportKind?: "value" | "type";
     exported?: K.IdentifierKind | null | undefined;
-    assertions?: K.ImportAttributeKind[];
+    attributes?: K.ImportAttributeKind[];
+    assertions?: K.ImportAttributeKind[] | undefined;
   }
 
   export interface TaggedTemplateExpression extends Omit<Expression, "type">, Omit<TSHasOptionalTypeParameterInstantiation, "typeArguments"> {

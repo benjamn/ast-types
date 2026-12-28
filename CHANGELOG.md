@@ -41,6 +41,17 @@ callee and arguments instead of after them. The same goes for `new` and
 optional calls. This matches the existing order for TypeScript ASTs from
 Babel 7.
 
+### Bug fixes
+
+- The `attributes` of `import` and `export` declarations, as in
+  `import x from "./x.json" with { type: "json" }`, are now visited.
+- Visiting or building a class no longer gives it an empty `implements`
+  array, which `@babel/generator` prints as `class C implements {}`. The
+  property is now `undefined` when a class has no `implements` clause.
+- Likewise, `import` and `export` declarations no longer gain an empty
+  `assertions` array, which made `@babel/generator` 7 print import attributes
+  with the obsolete `assert` keyword instead of `with`.
+
 ## v0.16.4 (2026-12-28)
 
 ### Bug fixes
