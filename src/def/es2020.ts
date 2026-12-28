@@ -21,7 +21,9 @@ export default function (fork: Fork) {
   def("ImportExpression")
     .bases("Expression")
     .build("source")
-    .field("source", def("Expression"));
+    .field("source", def("Expression"))
+    // Import attributes, e.g. import("./m", { with: { type: "json" } }).
+    .field("options", or(def("Expression"), null), defaults["null"]);
 
   def("ExportAllDeclaration")
     .bases("Declaration")

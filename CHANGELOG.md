@@ -21,6 +21,9 @@ Babel 7, which remain fully supported. Neither version is a dependency.
 - `scope.lookupType` finds TypeScript type parameters whose `name` is an
   `Identifier`.
 - `TSMappedType.nameType` (`as` clauses) is now visited, for both versions.
+- `ImportExpression.options` (import attributes, as in
+  `import("./m", { with: { type: "json" } })`) is now visited. Babel 8
+  creates `ImportExpression` nodes by default.
 
 ### Type changes to be aware of
 
@@ -30,6 +33,13 @@ properties are now optional on the types where Babel 8 uses `params`,
 reading them must handle their absence. Positional builders keep their
 arguments and still produce the Babel 7 shapes; use `.from` to build the
 Babel 8 shapes.
+
+### Visiting order
+
+The `typeArguments` of Flow calls, as in `f<T>(x)`, are now visited before the
+callee and arguments instead of after them. The same goes for `new` and
+optional calls. This matches the existing order for TypeScript ASTs from
+Babel 7.
 
 ## v0.16.4 (2026-12-28)
 

@@ -120,6 +120,33 @@ describe("Babel 8 node shapes", function () {
     assert.deepStrictEqual(modernEnum.body!.members, [member]);
     assert.throws(() => (builders.tsFunctionType as any)());
   });
+
+  it("rejects undefined for a required argument of a positional builder", function () {
+    const b: any = builders;
+    const id = b.identifier("x");
+    const builds: { [name: string]: (value: any) => any } = {
+      tsFunctionType: value => b.tsFunctionType(value),
+      tsConstructorType: value => b.tsConstructorType(value),
+      tsMethodSignature: value => b.tsMethodSignature(id, value),
+      tsCallSignatureDeclaration: value => b.tsCallSignatureDeclaration(value),
+      tsConstructSignatureDeclaration: value => b.tsConstructSignatureDeclaration(value),
+      tsEnumDeclaration: value => b.tsEnumDeclaration(id, value),
+      tsImportType: value => b.tsImportType(value),
+      tsMappedType: value => b.tsMappedType(value),
+    };
+    Object.keys(builds).forEach(name => {
+      assert.throws(() => builds[name](void 0), /does not match field/, name);
+    });
+
+    assert.throws(() => b.tsFunctionType.from({ parameters: void 0 }), /does not match field/);
+    assert.throws(() => b.tsMappedType.from({ key: id, constraint: void 0 }), /does not match field/);
+
+    // Passing undefined is fine for the spelling that is not in use.
+    const node = b.tsFunctionType.from({ params: [id], parameters: void 0 });
+    namedTypes.TSFunctionType.assert(node, true);
+    assert.deepStrictEqual(node.params, [id]);
+    namedTypes.TSFunctionType.assert(b.tsFunctionType.from({ params: void 0, parameters: [id] }), true);
+  });
 });
 
 describe("Babel 8 parity with Babel 7", function () {
@@ -191,7 +218,11 @@ describe("Babel 8 parity with Babel 7", function () {
         if (throws) return;
 
         const code = fs.readFileSync(file, "utf8");
-        const ast7 = tryParse(parse, code, options);
+        // Many fixtures opt in to ImportExpression, which Babel 8 creates by
+        // default. Prefer what Babel 7 does by default, so that this compares
+        // the ASTs people get, unless the syntax needs the option.
+        const { createImportExpressions, ...options7 } = options;
+        const ast7 = tryParse(parse, code, options7) || tryParse(parse, code, options);
         const ast8 = tryParse(parse8, code, options);
         if (!ast7 || !ast8) return;
         compared += 1;

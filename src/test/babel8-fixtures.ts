@@ -783,6 +783,55 @@ const fixtures: { name: string; code: string; node: any }[] = [
         }
       }
     }
+  },
+  {
+    "name": "import expression options",
+    "code": "import(\"x.json\", { with: { type: t } })",
+    "node": {
+      "type": "ImportExpression",
+      "source": {
+        "type": "StringLiteral",
+        "extra": {
+          "rawValue": "x.json",
+          "raw": "\"x.json\""
+        },
+        "value": "x.json"
+      },
+      "options": {
+        "type": "ObjectExpression",
+        "properties": [
+          {
+            "type": "ObjectProperty",
+            "method": false,
+            "key": {
+              "type": "Identifier",
+              "name": "with"
+            },
+            "computed": false,
+            "shorthand": false,
+            "value": {
+              "type": "ObjectExpression",
+              "properties": [
+                {
+                  "type": "ObjectProperty",
+                  "method": false,
+                  "key": {
+                    "type": "Identifier",
+                    "name": "type"
+                  },
+                  "computed": false,
+                  "shorthand": false,
+                  "value": {
+                    "type": "Identifier",
+                    "name": "t"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
   }
 ];
 

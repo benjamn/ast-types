@@ -598,7 +598,11 @@ export default function typesPlugin(_fork: Fork) {
           throw new Error(message);
         }
 
-        if (!type.check(value)) {
+        // As when checking an existing node, an undefined value stands for the
+        // default, which is invalid if this node requires the field.
+        if (!type.check(value) ||
+            (isArgAvailable && value === void 0 && field.defaultFn &&
+             !type.check(field.defaultFn.call(built)))) {
           throw new Error(
             shallowStringify(value) +
             " does not match field " + field +

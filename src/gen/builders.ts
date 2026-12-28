@@ -1191,6 +1191,7 @@ export interface ImportExpressionBuilder {
     params: {
       comments?: K.CommentKind[] | null;
       loc?: K.SourceLocationKind | null;
+      options?: K.ExpressionKind | null;
       source: K.ExpressionKind;
     }
   ): namedTypes.ImportExpression;

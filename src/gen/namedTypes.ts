@@ -586,6 +586,7 @@ export namespace namedTypes {
   export interface ImportExpression extends Omit<Expression, "type"> {
     type: "ImportExpression";
     source: K.ExpressionKind;
+    options?: K.ExpressionKind | null;
   }
 
   export interface ChainExpression extends Omit<Expression, "type"> {
