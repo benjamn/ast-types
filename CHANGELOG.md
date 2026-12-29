@@ -3,7 +3,7 @@
 Notable changes to `ast-types`, newest first. Entries under **Unreleased**
 describe what is on `master` but not yet published to npm.
 
-## v0.17.0 (2026-12-28)
+## v0.17.0 (2026-12-29)
 
 ### Babel 8 support
 
