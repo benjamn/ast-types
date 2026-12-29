@@ -292,6 +292,12 @@ export default function (fork: Fork) {
       .field("readonly", Boolean, defaults["false"]);
   });
 
+  // The ESTree counterpart of ClassAccessorProperty.
+  // https://github.com/estree/estree/blob/master/stage3/decorators.md
+  def("AccessorProperty")
+    .bases("ClassAccessorProperty")
+    .build("key", "value", "computed", "static");
+
   var ObjectPatternProperty = or(
     def("Property"),
     def("PropertyPattern"),

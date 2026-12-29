@@ -573,6 +573,60 @@ export default function (fork: Fork) {
   def("ClassAccessorProperty")
     .bases("Declaration", "TSHasOptionalTypeAnnotation");
 
+  // The remaining types are how typescript-eslint represents class members.
+
+  ["MethodDefinition",
+   "PropertyDefinition",
+   "AccessorProperty",
+  ].forEach(typeName => {
+    def(typeName)
+      .field("accessibility",
+             or("public", "private", "protected", null, void 0),
+             defaults["undefined"])
+      .field("optional", or(Boolean, void 0), defaults["undefined"])
+      .field("override", or(Boolean, void 0), defaults["undefined"]);
+  });
+
+  ["PropertyDefinition",
+   "AccessorProperty",
+  ].forEach(typeName => {
+    def(typeName)
+      .field("declare", or(Boolean, void 0), defaults["undefined"])
+      .field("definite", or(Boolean, void 0), defaults["undefined"])
+      .field("readonly", or(Boolean, void 0), defaults["undefined"]);
+  });
+
+  // The value of a method without a body: an overload signature or an abstract
+  // method. Like TSDeclareMethod, this is not a Function, because visitors
+  // expect a Function to have a body.
+  def("TSEmptyBodyFunctionExpression")
+    .bases("Node", "TSHasOptionalTypeParameters")
+    .build("params", "returnType")
+    .field("id", or(def("Identifier"), null), defaults["null"])
+    .field("params", [def("Pattern")])
+    .field("body", null, defaults["null"])
+    .field("async", Boolean, defaults["false"])
+    .field("generator", Boolean, defaults["false"])
+    .field("expression", Boolean, defaults["false"])
+    .field("returnType", or(def("TSTypeAnnotation"), null, void 0), defaults["undefined"]);
+
+  def("MethodDefinition")
+    .field("value", or(def("Function"), def("TSEmptyBodyFunctionExpression")));
+
+  def("TSAbstractMethodDefinition")
+    .bases("MethodDefinition")
+    .build("kind", "key", "value", "static");
+
+  def("TSAbstractPropertyDefinition")
+    .bases("PropertyDefinition")
+    .build("key", "typeAnnotation")
+    .field("value", null, defaults["null"]);
+
+  def("TSAbstractAccessorProperty")
+    .bases("AccessorProperty")
+    .build("key", "typeAnnotation")
+    .field("value", null, defaults["null"]);
+
   def("CallExpression")
     .bases("TSHasOptionalTypeParameterInstantiation");
 

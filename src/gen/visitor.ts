@@ -105,6 +105,8 @@ export interface Visitor<M = {}> {
   visitChainExpression?(this: Context & M, path: NodePath<namedTypes.ChainExpression>): any;
   visitOptionalCallExpression?(this: Context & M, path: NodePath<namedTypes.OptionalCallExpression>): any;
   visitOptionalMemberExpression?(this: Context & M, path: NodePath<namedTypes.OptionalMemberExpression>): any;
+  visitPrivateIdentifier?(this: Context & M, path: NodePath<namedTypes.PrivateIdentifier>): any;
+  visitPropertyDefinition?(this: Context & M, path: NodePath<namedTypes.PropertyDefinition>): any;
   visitDecorator?(this: Context & M, path: NodePath<namedTypes.Decorator>): any;
   visitPrivateName?(this: Context & M, path: NodePath<namedTypes.PrivateName>): any;
   visitClassPrivateProperty?(this: Context & M, path: NodePath<namedTypes.ClassPrivateProperty>): any;
@@ -235,6 +237,7 @@ export interface Visitor<M = {}> {
   visitClassPrivateMethod?(this: Context & M, path: NodePath<namedTypes.ClassPrivateMethod>): any;
   visitTSHasOptionalTypeAnnotation?(this: Context & M, path: NodePath<namedTypes.TSHasOptionalTypeAnnotation>): any;
   visitClassAccessorProperty?(this: Context & M, path: NodePath<namedTypes.ClassAccessorProperty>): any;
+  visitAccessorProperty?(this: Context & M, path: NodePath<namedTypes.AccessorProperty>): any;
   visitRestProperty?(this: Context & M, path: NodePath<namedTypes.RestProperty>): any;
   visitForAwaitStatement?(this: Context & M, path: NodePath<namedTypes.ForAwaitStatement>): any;
   visitImport?(this: Context & M, path: NodePath<namedTypes.Import>): any;
@@ -309,4 +312,11 @@ export interface Visitor<M = {}> {
   visitTSInterfaceHeritage?(this: Context & M, path: NodePath<namedTypes.TSInterfaceHeritage>): any;
   visitTSInterfaceDeclaration?(this: Context & M, path: NodePath<namedTypes.TSInterfaceDeclaration>): any;
   visitTSParameterProperty?(this: Context & M, path: NodePath<namedTypes.TSParameterProperty>): any;
+  visitTSEmptyBodyFunctionExpression?(
+    this: Context & M,
+    path: NodePath<namedTypes.TSEmptyBodyFunctionExpression>
+  ): any;
+  visitTSAbstractMethodDefinition?(this: Context & M, path: NodePath<namedTypes.TSAbstractMethodDefinition>): any;
+  visitTSAbstractPropertyDefinition?(this: Context & M, path: NodePath<namedTypes.TSAbstractPropertyDefinition>): any;
+  visitTSAbstractAccessorProperty?(this: Context & M, path: NodePath<namedTypes.TSAbstractAccessorProperty>): any;
 }
