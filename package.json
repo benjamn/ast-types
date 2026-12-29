@@ -57,7 +57,7 @@
     "esprima-fb": "15001.1001.0-dev-harmony-fb",
     "flow-parser": "0.195.2",
     "glob": "10.4.4",
-    "mocha": "11.8.0",
+    "mocha": "12.0.3",
     "recast": "^0.23.0",
     "reify": "0.20.12",
     "rimraf": "6.1.3",
