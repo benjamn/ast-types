@@ -848,19 +848,22 @@ export interface MethodDefinitionBuilder {
   (
     kind: "constructor" | "method" | "get" | "set",
     key: K.ExpressionKind,
-    value: K.FunctionKind,
+    value: K.FunctionKind | K.TSEmptyBodyFunctionExpressionKind,
     staticParam?: boolean
   ): namedTypes.MethodDefinition;
   from(
     params: {
+      accessibility?: "public" | "private" | "protected" | null | undefined;
       comments?: K.CommentKind[] | null;
       computed?: boolean;
       decorators?: K.DecoratorKind[] | null;
       key: K.ExpressionKind;
       kind: "constructor" | "method" | "get" | "set";
       loc?: K.SourceLocationKind | null;
+      optional?: boolean | undefined;
+      override?: boolean | undefined;
       static?: boolean;
-      value: K.FunctionKind;
+      value: K.FunctionKind | K.TSEmptyBodyFunctionExpressionKind;
     }
   ): namedTypes.MethodDefinition;
 }
@@ -1278,11 +1281,17 @@ export interface PropertyDefinitionBuilder {
   from(
     params: {
       access?: "public" | "private" | "protected" | undefined;
+      accessibility?: "public" | "private" | "protected" | null | undefined;
       comments?: K.CommentKind[] | null;
       computed?: boolean;
+      declare?: boolean | undefined;
       decorators?: K.DecoratorKind[] | null | undefined;
+      definite?: boolean | undefined;
       key: K.LiteralKind | K.IdentifierKind | K.ExpressionKind;
       loc?: K.SourceLocationKind | null;
+      optional?: boolean | undefined;
+      override?: boolean | undefined;
+      readonly?: boolean | undefined;
       static?: boolean;
       typeAnnotation?: K.TypeAnnotationKind | K.TSTypeAnnotationKind | null;
       value?: K.ExpressionKind | null;
@@ -2941,6 +2950,34 @@ export interface ClassAccessorPropertyBuilder {
   ): namedTypes.ClassAccessorProperty;
 }
 
+export interface AccessorPropertyBuilder {
+  (
+    key: K.LiteralKind | K.IdentifierKind | K.PrivateNameKind | K.ExpressionKind,
+    value?: K.ExpressionKind | null,
+    computed?: boolean,
+    staticParam?: boolean
+  ): namedTypes.AccessorProperty;
+  from(
+    params: {
+      abstract?: boolean;
+      accessibility?: "public" | "private" | "protected" | null | undefined;
+      comments?: K.CommentKind[] | null;
+      computed?: boolean;
+      declare?: boolean | undefined;
+      decorators?: K.DecoratorKind[] | null;
+      definite?: boolean | undefined;
+      key: K.LiteralKind | K.IdentifierKind | K.PrivateNameKind | K.ExpressionKind;
+      loc?: K.SourceLocationKind | null;
+      optional?: boolean | undefined;
+      override?: boolean | undefined;
+      readonly?: boolean | undefined;
+      static?: boolean;
+      typeAnnotation?: K.TSTypeAnnotationKind | null;
+      value?: K.ExpressionKind | null;
+    }
+  ): namedTypes.AccessorProperty;
+}
+
 export interface RestPropertyBuilder {
   (argument: K.ExpressionKind): namedTypes.RestProperty;
   from(
@@ -3891,6 +3928,104 @@ export interface TSParameterPropertyBuilder {
   ): namedTypes.TSParameterProperty;
 }
 
+export interface TSEmptyBodyFunctionExpressionBuilder {
+  (
+    params: K.PatternKind[],
+    returnType?: K.TSTypeAnnotationKind | null | undefined
+  ): namedTypes.TSEmptyBodyFunctionExpression;
+  from(
+    params: {
+      async?: boolean;
+      body?: null;
+      comments?: K.CommentKind[] | null;
+      expression?: boolean;
+      generator?: boolean;
+      id?: K.IdentifierKind | null;
+      loc?: K.SourceLocationKind | null;
+      params: K.PatternKind[];
+      returnType?: K.TSTypeAnnotationKind | null | undefined;
+      typeParameters?: K.TSTypeParameterDeclarationKind | null | undefined;
+    }
+  ): namedTypes.TSEmptyBodyFunctionExpression;
+}
+
+export interface TSAbstractMethodDefinitionBuilder {
+  (
+    kind: "constructor" | "method" | "get" | "set",
+    key: K.ExpressionKind,
+    value: K.FunctionKind | K.TSEmptyBodyFunctionExpressionKind,
+    staticParam?: boolean
+  ): namedTypes.TSAbstractMethodDefinition;
+  from(
+    params: {
+      accessibility?: "public" | "private" | "protected" | null | undefined;
+      comments?: K.CommentKind[] | null;
+      computed?: boolean;
+      decorators?: K.DecoratorKind[] | null;
+      key: K.ExpressionKind;
+      kind: "constructor" | "method" | "get" | "set";
+      loc?: K.SourceLocationKind | null;
+      optional?: boolean | undefined;
+      override?: boolean | undefined;
+      static?: boolean;
+      value: K.FunctionKind | K.TSEmptyBodyFunctionExpressionKind;
+    }
+  ): namedTypes.TSAbstractMethodDefinition;
+}
+
+export interface TSAbstractPropertyDefinitionBuilder {
+  (
+    key: K.LiteralKind | K.IdentifierKind | K.ExpressionKind,
+    typeAnnotation?: K.TypeAnnotationKind | K.TSTypeAnnotationKind | null
+  ): namedTypes.TSAbstractPropertyDefinition;
+  from(
+    params: {
+      access?: "public" | "private" | "protected" | undefined;
+      accessibility?: "public" | "private" | "protected" | null | undefined;
+      comments?: K.CommentKind[] | null;
+      computed?: boolean;
+      declare?: boolean | undefined;
+      decorators?: K.DecoratorKind[] | null | undefined;
+      definite?: boolean | undefined;
+      key: K.LiteralKind | K.IdentifierKind | K.ExpressionKind;
+      loc?: K.SourceLocationKind | null;
+      optional?: boolean | undefined;
+      override?: boolean | undefined;
+      readonly?: boolean | undefined;
+      static?: boolean;
+      typeAnnotation?: K.TypeAnnotationKind | K.TSTypeAnnotationKind | null;
+      value?: null;
+      variance?: K.VarianceKind | "plus" | "minus" | null;
+    }
+  ): namedTypes.TSAbstractPropertyDefinition;
+}
+
+export interface TSAbstractAccessorPropertyBuilder {
+  (
+    key: K.LiteralKind | K.IdentifierKind | K.PrivateNameKind | K.ExpressionKind,
+    typeAnnotation?: K.TSTypeAnnotationKind | null
+  ): namedTypes.TSAbstractAccessorProperty;
+  from(
+    params: {
+      abstract?: boolean;
+      accessibility?: "public" | "private" | "protected" | null | undefined;
+      comments?: K.CommentKind[] | null;
+      computed?: boolean;
+      declare?: boolean | undefined;
+      decorators?: K.DecoratorKind[] | null;
+      definite?: boolean | undefined;
+      key: K.LiteralKind | K.IdentifierKind | K.PrivateNameKind | K.ExpressionKind;
+      loc?: K.SourceLocationKind | null;
+      optional?: boolean | undefined;
+      override?: boolean | undefined;
+      readonly?: boolean | undefined;
+      static?: boolean;
+      typeAnnotation?: K.TSTypeAnnotationKind | null;
+      value?: null;
+    }
+  ): namedTypes.TSAbstractAccessorProperty;
+}
+
 export interface builders {
   file: FileBuilder;
   program: ProgramBuilder;
@@ -4100,6 +4235,7 @@ export interface builders {
   classMethod: ClassMethodBuilder;
   classPrivateMethod: ClassPrivateMethodBuilder;
   classAccessorProperty: ClassAccessorPropertyBuilder;
+  accessorProperty: AccessorPropertyBuilder;
   restProperty: RestPropertyBuilder;
   forAwaitStatement: ForAwaitStatementBuilder;
   import: ImportBuilder;
@@ -4170,5 +4306,9 @@ export interface builders {
   tsInterfaceHeritage: TSInterfaceHeritageBuilder;
   tsInterfaceDeclaration: TSInterfaceDeclarationBuilder;
   tsParameterProperty: TSParameterPropertyBuilder;
+  tsEmptyBodyFunctionExpression: TSEmptyBodyFunctionExpressionBuilder;
+  tsAbstractMethodDefinition: TSAbstractMethodDefinitionBuilder;
+  tsAbstractPropertyDefinition: TSAbstractPropertyDefinitionBuilder;
+  tsAbstractAccessorProperty: TSAbstractAccessorPropertyBuilder;
   [builderName: string]: any;
 }

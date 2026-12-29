@@ -25,6 +25,21 @@ Babel 7, which remain fully supported. Neither version is a dependency.
   `import("./m", { with: { type: "json" } })`) is now visited. Babel 8
   creates `ImportExpression` nodes by default.
 
+### ESTree class members
+
+Visiting a class with fields no longer throws `did not recognize object of
+type "PropertyDefinition"` for ASTs from ESTree parsers such as `acorn`,
+`espree` and `typescript-eslint`.
+
+- New ESTree node types: `PropertyDefinition`, `PrivateIdentifier` and
+  `AccessorProperty`.
+- New `typescript-eslint` node types: `TSAbstractPropertyDefinition`,
+  `TSAbstractAccessorProperty`, `TSAbstractMethodDefinition`, and
+  `TSEmptyBodyFunctionExpression` for methods without a body.
+- `PropertyDefinition` is a kind of `ClassProperty`, and `AccessorProperty` a
+  kind of `ClassAccessorProperty`, so `visitClassProperty` and
+  `visitClassAccessorProperty` also visit them.
+
 ### Type changes to be aware of
 
 The generated `parameters`, `members`, `argument` and `typeParameter`
@@ -33,6 +48,9 @@ properties are now optional on the types where Babel 8 uses `params`,
 reading them must handle their absence. Positional builders keep their
 arguments and still produce the Babel 7 shapes; use `.from` to build the
 Babel 8 shapes.
+
+`MethodDefinition.value` may now be a `TSEmptyBodyFunctionExpression`, whose
+`body` is `null`, so TypeScript code reading `value.body` must check for that.
 
 ### Visiting order
 

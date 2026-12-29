@@ -2999,3 +2999,120 @@ describe("import phases", function () {
     });
   });
 });
+
+describe("ESTree class members", function () {
+  function visitedTypes(ast: any, method: string) {
+    const types: string[] = [];
+    visit(ast, {
+      [method](this: any, path: any) {
+        types.push(path.node.type);
+        this.traverse(path);
+      },
+    });
+    return types;
+  }
+
+  it("should be visited and validated with espree", function () {
+    const ast = espree.parse([
+      "class A {",
+      "  a = 1; #b; static c = () => this.#b; [d];",
+      "  get #e() { return #b in this }",
+      "  static {}",
+      "}",
+    ].join("\n"), { ecmaVersion: 2022 });
+
+    n.Program.assert(ast, true);
+    assert.strictEqual(visitedTypes(ast, "visitPropertyDefinition").length, 4);
+    // b (declared), b (this.#b), e, b (#b in this)
+    assert.strictEqual(visitedTypes(ast, "visitPrivateIdentifier").length, 4);
+  });
+
+  const { parse: tsParse } = require("@typescript-eslint/typescript-estree");
+  const tsCode = [
+    "abstract class A<T> {",
+    "  @d private readonly a?: T = 1;",
+    "  declare b: number;",
+    "  override c!: T;",
+    "  @d accessor e = 1;",
+    "  static accessor #f;",
+    "  abstract g: string;",
+    "  abstract accessor h: number;",
+    "  protected abstract i<U>(first: U): void;",
+    "  j(second: T): void;",
+    "  j(third) {}",
+    "}",
+  ].join("\n");
+
+  it("should be visited and validated with typescript-eslint", function () {
+    const ast = tsParse(tsCode);
+    n.Program.assert(ast, true);
+
+    // Subtypes are visited by the methods of their supertypes.
+    assert.deepEqual(visitedTypes(ast, "visitClassProperty"), [
+      "PropertyDefinition",
+      "PropertyDefinition",
+      "PropertyDefinition",
+      "TSAbstractPropertyDefinition",
+    ]);
+    assert.deepEqual(visitedTypes(ast, "visitClassAccessorProperty"), [
+      "AccessorProperty",
+      "AccessorProperty",
+      "TSAbstractAccessorProperty",
+    ]);
+    assert.deepEqual(visitedTypes(ast, "visitMethodDefinition"), [
+      "TSAbstractMethodDefinition",
+      "MethodDefinition",
+      "MethodDefinition",
+    ]);
+    assert.strictEqual(visitedTypes(ast, "visitDecorator").length, 2);
+  });
+
+  it("should not treat methods without a body as functions", function () {
+    const ast = tsParse(tsCode);
+    // Visitors can rely on every Function they visit having a body.
+    assert.deepEqual(visitedTypes(ast, "visitFunction"), ["FunctionExpression"]);
+    assert.strictEqual(
+      visitedTypes(ast, "visitTSEmptyBodyFunctionExpression").length,
+      2,
+    );
+    visit(ast, {
+      visitProgram(path) {
+        assert.deepEqual(Object.keys(path.scope.getBindings()), ["A"]);
+        return false;
+      },
+    });
+  });
+
+  it("should reject invalid members", function () {
+    const key = b.identifier("a");
+    const abstract = b.tsAbstractPropertyDefinition(key);
+    assert.strictEqual(n.TSAbstractPropertyDefinition.check(abstract, true), true);
+    (abstract as any).value = b.literal(1);
+    assert.strictEqual(n.TSAbstractPropertyDefinition.check(abstract, true), false);
+    assert.throws(() => b.propertyDefinition(b.literal(1), "x" as any));
+  });
+
+  it("should be supported by builders", function () {
+    const property = b.propertyDefinition.from({
+      key: b.privateIdentifier("a"),
+      value: b.literal(1),
+      static: true,
+      accessibility: "private",
+      readonly: true,
+    });
+    assert.strictEqual(property.accessibility, "private");
+    assert.strictEqual(property.readonly, true);
+    assert.strictEqual(property.computed, false);
+
+    const method = b.tsAbstractMethodDefinition(
+      "method",
+      b.identifier("m"),
+      b.tsEmptyBodyFunctionExpression([], b.tsTypeAnnotation(b.tsVoidKeyword())),
+    );
+    n.ClassBody.assert(
+      b.classBody([property, b.accessorProperty(b.identifier("b")), method]),
+      true,
+    );
+    assert.strictEqual((method.value as any).body, null);
+  });
+});
