@@ -39,6 +39,8 @@ type "PropertyDefinition"` for ASTs from ESTree parsers such as `acorn`,
 - `PropertyDefinition` is a kind of `ClassProperty`, and `AccessorProperty` a
   kind of `ClassAccessorProperty`, so `visitClassProperty` and
   `visitClassAccessorProperty` also visit them.
+- `MethodDefinition` has new optional `accessibility`, `optional` and
+  `override` fields, as produced by `typescript-eslint`.
 
 ### Type changes to be aware of
 

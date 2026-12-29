@@ -314,7 +314,7 @@ describe("whole-program validation", function() {
   validateECMAScript("test/data/backbone.js");
   validateECMAScript("test/data/jquery-1.9.1.js");
   // Esprima does not support modern class syntax.
-  validateECMAScript("test/data/class-syntax.js", { esprima: true });
+  validateECMAScript("test/data/class-syntax.js", ["esprima"]);
 });
 
 describe("esprima Syntax types", function() {
@@ -3025,6 +3025,16 @@ describe("ESTree class members", function () {
     assert.strictEqual(visitedTypes(ast, "visitPropertyDefinition").length, 4);
     // b (declared), b (this.#b), e, b (#b in this)
     assert.strictEqual(visitedTypes(ast, "visitPrivateIdentifier").length, 4);
+  });
+
+  it("should be visited and validated with Babel's estree plugin", function () {
+    const ast = babelParse("class A { a = 1; #b; static c = () => this.#b }", {
+      // The default in Babel 8.
+      plugins: [["estree", { classFeatures: true }]],
+    });
+    n.File.assert(ast, true);
+    assert.strictEqual(visitedTypes(ast, "visitPropertyDefinition").length, 3);
+    assert.strictEqual(visitedTypes(ast, "visitPrivateIdentifier").length, 2);
   });
 
   const { parse: tsParse } = require("@typescript-eslint/typescript-estree");

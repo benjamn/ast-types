@@ -288,4 +288,30 @@ describe("flow types", function () {
       }
     });
   });
+
+  it("should visit and validate class fields", function () {
+    const program: any = flowParser.parse("class A { +a: number = 1; static b; #c = 2 }", {
+      types: true
+    });
+    assert.deepEqual(program.errors, []);
+    types.namedTypes.Program.assert(program, true);
+
+    const visited: string[] = [];
+    types.visit(program, {
+      visitClassProperty(path) {
+        visited.push(path.node.type);
+        this.traverse(path);
+      },
+      visitVariance(path) {
+        visited.push(path.node.type);
+        this.traverse(path);
+      }
+    });
+    assert.deepEqual(visited.sort(), [
+      "PropertyDefinition",
+      "PropertyDefinition",
+      "PropertyDefinition",
+      "Variance",
+    ]);
+  });
 });

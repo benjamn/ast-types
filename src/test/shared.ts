@@ -10,13 +10,13 @@ export type Parser = "esprima" | "babylon" | "babel-parser" | "acorn";
 
 export function validateECMAScript(
   file: string,
-  skipList: Partial<Record<Parser, boolean>> = {}
+  parsersToSkip: Parser[] = []
 ) {
   const fullPath = path.join(__dirname, "..", "..", "src", file);
   const readCode = () => fs.readFileSync(fullPath, "utf8");
 
   function validate(parser: Parser, name: string, check: (code: string) => void) {
-    if (!skipList[parser]) {
+    if (!parsersToSkip.includes(parser)) {
       it(`should validate ${file} with ${name}`, () => check(readCode()));
     }
   }
