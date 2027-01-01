@@ -50,6 +50,16 @@ const babel8Enum: n.TSEnumDeclaration = b.tsEnumDeclaration.from({
 const babel8Function: n.TSFunctionType = b.tsFunctionType.from({
   params: [b.identifier("x")], returnType: b.tsTypeAnnotation(b.tsStringKeyword()),
 });
+const legacyFunctionWithReturn: n.TSFunctionType = b.tsFunctionType(
+  [b.identifier("x")],
+  b.tsTypeAnnotation(b.tsStringKeyword()),
+);
+const legacyConstructorWithReturn: n.TSConstructorType = b.tsConstructorType(
+  [b.identifier("x")],
+  b.tsTypeAnnotation(b.tsStringKeyword()),
+);
+void legacyFunctionWithReturn;
+void legacyConstructorWithReturn;
 const babel8Import: n.TSImportType = b.tsImportType.from({
   source: b.stringLiteral("module"),
 });
