@@ -56,7 +56,7 @@
     "esprima": "4.0.1",
     "esprima-fb": "15001.1001.0-dev-harmony-fb",
     "flow-parser": "0.195.2",
-    "glob": "10.4.4",
+    "glob": "15.0.14",
     "mocha": "11.8.0",
     "recast": "^0.23.0",
     "reify": "0.20.12",
