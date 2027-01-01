@@ -3379,7 +3379,8 @@ export interface TSParenthesizedTypeBuilder {
 
 export interface TSFunctionTypeBuilder {
   (
-    parameters: (K.IdentifierKind | K.RestElementKind | K.ArrayPatternKind | K.ObjectPatternKind)[]
+    parameters: (K.IdentifierKind | K.RestElementKind | K.ArrayPatternKind | K.ObjectPatternKind)[],
+    typeAnnotation?: K.TSTypeAnnotationKind | null
   ): namedTypes.TSFunctionType;
   from(
     params: {
@@ -3396,7 +3397,8 @@ export interface TSFunctionTypeBuilder {
 
 export interface TSConstructorTypeBuilder {
   (
-    parameters: (K.IdentifierKind | K.RestElementKind | K.ArrayPatternKind | K.ObjectPatternKind)[]
+    parameters: (K.IdentifierKind | K.RestElementKind | K.ArrayPatternKind | K.ObjectPatternKind)[],
+    typeAnnotation?: K.TSTypeAnnotationKind | null
   ): namedTypes.TSConstructorType;
   from(
     params: {

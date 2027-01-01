@@ -200,7 +200,7 @@ export default function (fork: Fork) {
       .bases("TSType",
              "TSHasOptionalTypeParameters",
              "TSHasOptionalTypeAnnotation")
-      .build("parameters")
+      .build("parameters", "typeAnnotation")
       .field("params", or(ParametersType, void 0), defaults["undefined"])
       .field("parameters", or(ParametersType, void 0), legacyFieldDefault("params"));
   });

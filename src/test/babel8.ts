@@ -104,8 +104,18 @@ describe("Babel 8 node shapes", function () {
 
   it("retains positional builders and supports Babel 8 fields through from", function () {
     const parameter = builders.identifier("x");
+    const returnAnnotation = builders.tsTypeAnnotation(builders.tsStringKeyword());
     const oldFunction = builders.tsFunctionType([parameter]);
     assert.deepStrictEqual(oldFunction.parameters, [parameter]);
+    assert.strictEqual(oldFunction.typeAnnotation, null);
+    const oldFunctionWithReturn = builders.tsFunctionType([parameter], returnAnnotation);
+    assert.deepStrictEqual(oldFunctionWithReturn.parameters, [parameter]);
+    assert.strictEqual(oldFunctionWithReturn.typeAnnotation, returnAnnotation);
+    namedTypes.TSFunctionType.assert(oldFunctionWithReturn, true);
+    const oldCtorWithReturn = builders.tsConstructorType([parameter], returnAnnotation);
+    assert.deepStrictEqual(oldCtorWithReturn.parameters, [parameter]);
+    assert.strictEqual(oldCtorWithReturn.typeAnnotation, returnAnnotation);
+    namedTypes.TSConstructorType.assert(oldCtorWithReturn, true);
     const newFunction = builders.tsFunctionType.from({ params: [parameter] });
     assert.deepStrictEqual(newFunction.params, [parameter]);
     const oldImport = builders.tsImportType(builders.stringLiteral("old"));
@@ -147,8 +157,57 @@ describe("Babel 8 node shapes", function () {
     assert.deepStrictEqual(node.params, [id]);
     namedTypes.TSFunctionType.assert(b.tsFunctionType.from({ params: void 0, parameters: [id] }), true);
   });
-});
+  it("validates and traverses typescript-estree TSFunctionType and TSConstructorType returnType", function () {
+    const tsEstree = require("@typescript-eslint/typescript-estree");
+    const recast = require("recast");
+    const ast = tsEstree.parse(
+      "export const FooFoo = buildFoo('Foo') as unknown as (foo: any) => Foo | FooLegacy; type Ctor = new (foo: any) => Foo;"
+    );
+    namedTypes.Program.assert(ast, true);
+    const returnTypes: string[] = [];
+    visit(ast, {
+      visitTSFunctionType(p) {
+        assert.strictEqual(p.node.typeAnnotation, void 0);
+        const rt = p.node.returnType;
+        assert.ok(rt && rt.type === "TSTypeAnnotation");
+        if (rt) returnTypes.push(rt.typeAnnotation.type);
+        this.traverse(p);
+      },
+      visitTSConstructorType(p) {
+        assert.strictEqual(p.node.typeAnnotation, void 0);
+        const rt = p.node.returnType;
+        assert.ok(rt && rt.type === "TSTypeAnnotation");
+        if (rt) returnTypes.push(rt.typeAnnotation.type);
+        this.traverse(p);
+      },
+    });
+    assert.deepStrictEqual(returnTypes, ["TSUnionType", "TSTypeReference"]);
 
+    const param = builders.identifier.from({
+      name: "foo",
+      typeAnnotation: builders.tsTypeAnnotation(builders.tsAnyKeyword()),
+    });
+    const unionReturn = builders.tsTypeAnnotation(
+      builders.tsUnionType([
+        builders.tsTypeReference(builders.identifier("Foo")),
+        builders.tsTypeReference(builders.identifier("FooLegacy")),
+      ])
+    );
+    assert.strictEqual(
+      recast.print(builders.tsFunctionType([param], unionReturn)).code,
+      "(foo: any) => Foo | FooLegacy"
+    );
+    assert.strictEqual(
+      recast.print(
+        builders.tsConstructorType(
+          [param],
+          builders.tsTypeAnnotation(builders.tsTypeReference(builders.identifier("Foo")))
+        )
+      ).code,
+      "new (foo: any) => Foo"
+    );
+  });
+});
 describe("Babel 8 parity with Babel 7", function () {
   this.timeout(60000);
 
